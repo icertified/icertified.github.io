@@ -1,6 +1,6 @@
 /* iCertified – exam runner and result review */
 (function () {
-  const IC = window.IC; const { esc, icon } = IC;
+  const IC = window.IC; const { esc, icon, rich } = IC;
   let timerId = null, keyHandler = null;
   const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; } };
   IC.stopRunner = () => { stopTimer(); document.body.classList.remove('focus-mode'); };
@@ -14,7 +14,7 @@
       if (o.reveal) { cls += ' locked'; if (isAns && sel) cls += ' right'; else if (sel && !isAns) cls += ' wrong'; else if (isAns) cls += ' right missed'; }
       else if (sel) cls += ' sel';
       const mark = o.reveal ? (isAns ? `<span class="ms-auto text-success">${icon('check', 18)}</span>` : sel ? `<span class="ms-auto text-danger">${icon('x', 18)}</span>` : '') : '';
-      return `<div class="${cls}" ${o.reveal || o.static ? '' : `data-opt="${orig}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${sel}" tabindex="0"`}><span class="ltr">${IC.letter(pos)}</span><span class="tx">${esc(q.opts[orig])}</span>${mark}</div>`;
+      return `<div class="${cls}" ${o.reveal || o.static ? '' : `data-opt="${orig}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${sel}" tabindex="0"`}><span class="ltr">${IC.letter(pos)}</span><span class="tx">${rich(q.opts[orig])}</span>${mark}</div>`;
     }).join('');
   }
 
@@ -46,8 +46,8 @@
           <button class="btn btn-primary" data-finish>Finish</button></div>
         <div class="ex-body"><div>
           <div class="ic-card qcard"><div class="qmeta"><span class="badge-k k-${q.k}">${q.k}</span><b>Question ${at.cur + 1} of ${N}</b><span>· ${pts} point${pts > 1 ? 's' : ''}</span>${exam ? '' : `<span>· Ch ${q.ch} · ${esc(q.lo)}</span>`}${q.type === 'multi' ? '<span class="chip">Select two</span>' : ''}${at.flags[it.id] ? `<span class="chip warn">${icon('flag', 13)} Flagged</span>` : ''}</div>
-            <div class="qtext">${esc(q.q)}</div><div id="opts">${optionsHtml(q, it, picked, { reveal })}</div>
-            ${reveal ? `<div class="explain fade-in"><b class="h">${ok ? 'Correct' : 'Not quite'} · explanation</b>${esc(q.exp)}</div>` : ''}</div>
+            <div class="qtext">${rich(q.q)}</div><div id="opts">${optionsHtml(q, it, picked, { reveal })}</div>
+            ${reveal ? `<div class="explain fade-in"><b class="h">${ok ? 'Correct' : 'Not quite'} · explanation</b>${rich(q.exp)}</div>` : ''}</div>
           <div class="ex-foot"><button class="btn btn-soft" data-prev ${at.cur === 0 ? 'disabled' : ''}>${icon('arrowL', 18)} Previous</button>
             <div class="d-flex gap-2"><button class="btn ${at.flags[it.id] ? 'btn-warning' : 'btn-soft'}" data-flag>${icon('flag', 18)} ${at.flags[it.id] ? 'Unflag' : 'Flag'}</button>
               ${!exam && !checked ? `<button class="btn btn-primary" data-check ${picked.length ? '' : 'disabled'}>Check answer</button>` : ''}</div>
@@ -128,7 +128,7 @@
     function review() {
       const list = rows.filter(x => filter === 'all' || (filter === 'wrong' && !x.ok && !x.skip) || (filter === 'skip' && x.skip) || (filter === 'flag' && x.flag) || (filter === 'right' && x.ok));
       return list.map(x => `<div class="ic-card rv"><div class="hd"><span class="num ${x.ok ? 'good' : x.skip ? 'skip' : 'bad'}">${x.i + 1}</span><span class="badge-k k-${x.q.k}">${x.q.k}</span><span class="chip">Ch ${x.q.ch}</span><span class="text-muted small">${esc(x.q.lo)} · ${IC.points(cert, x.q)} pt</span>${x.flag ? `<span class="chip warn">${icon('flag', 12)} flagged</span>` : ''}<span class="ms-auto chip ${x.ok ? 'ok' : 'bad'}">${x.ok ? 'Correct' : x.skip ? 'Unanswered' : 'Incorrect'}</span></div>
-        <div class="qtext" style="font-size:1rem">${esc(x.q.q)}</div>${optionsHtml(x.q, x.it, x.ans, { reveal: true })}<div class="explain"><b class="h">Explanation</b>${esc(x.q.exp)}</div></div>`).join('') || '<div class="ic-card empty">Nothing in this filter.</div>';
+        <div class="qtext" style="font-size:1rem">${rich(x.q.q)}</div>${optionsHtml(x.q, x.it, x.ans, { reveal: true })}<div class="explain"><b class="h">Explanation</b>${rich(x.q.exp)}</div></div>`).join('') || '<div class="ic-card empty">Nothing in this filter.</div>';
     }
     function paint() {
       el.innerHTML = `<div class="fade-in"><a href="#/results" class="small text-decoration-none">← All results</a>

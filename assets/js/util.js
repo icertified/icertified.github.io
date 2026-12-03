@@ -3,6 +3,11 @@
   const IC = (window.IC = window.IC || {});
 
   IC.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Safe rich text for question content: everything is escaped, then only <br> and a few entities
+  // (&nbsp; &gt; &lt; &le; &ge; &ne; &amp;) written in the question data are restored. No other HTML gets through.
+  IC.rich = s => IC.esc(s)
+    .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+    .replace(/&amp;(nbsp|gt|lt|le|ge|ne|amp);/g, '&$1;');
   IC.$ = (sel, root) => (root || document).querySelector(sel);
   IC.$$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
