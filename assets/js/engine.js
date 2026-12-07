@@ -39,10 +39,14 @@
     Object.keys(cert.exam.blueprint).map(Number).sort().forEach(ch => {
       const bp = cert.exam.blueprint[ch];
       Object.keys(bp).forEach(k => {
-        let cand = IC.pool(cert, q => q.ch === ch && q.k === k && (!cert.simSet || cert.simSet.has(q.id)));
+        const picked = [];
+        const slots = cert.exam.slots && cert.exam.slots[ch] && cert.exam.slots[ch][k]; // official LO slots (for example one K3 item per K3 LO)
+        const ok = q => q.ch === ch && q.k === k && (!cert.simSet || cert.simSet.has(q.id));
+        if (slots) slots.forEach(slot => { const pool = IC.shuffle(IC.pool(cert, q => ok(q) && slot.includes(q.lo) && !picked.includes(q)), rnd); const fresh = pool.filter(q => !picked.some(p => p.lo === q.lo)); const c2 = (fresh.length ? fresh : pool); if (used) c2.sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0)); if (c2.length) picked.push(c2[0]); });
+        let cand = IC.pool(cert, q => ok(q) && !picked.includes(q));
         cand = IC.shuffle(cand, rnd);
         if (used) cand.sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0)); // stable: prefer unused
-        const take = cand.slice(0, bp[k]); take.forEach(q => { if (used) used[q.id] = (used[q.id] || 0) + 1; }); out.push(...take);
+        const take = picked.concat(cand.slice(0, bp[k] - picked.length)); take.forEach(q => { if (used) used[q.id] = (used[q.id] || 0) + 1; }); out.push(...take);
       });
     });
     return out.sort((a, b) => a.ch - b.ch || a.lo.localeCompare(b.lo, undefined, { numeric: true }));
@@ -219,7 +223,7 @@
         if (isApp(q)) { appT += pts; if (ok) appE += pts; } else { recT += pts; if (ok) recE += pts; } });
     });
     all.forEach(a => a.questions.forEach(it => { const q = cert.qmap[it.id]; if (!q) return; const o = loAll[q.lo] = loAll[q.lo] || { c: 0, t: 0 }; o.t++; if (IC.isCorrect(q, a.answers[it.id])) o.c++; }));
-    const los = cert.chapters.reduce((n, c) => n + c.los.length, 0); const covered = Object.values(loAll).filter(o => o.c / o.t >= 0.6).length;
+    const los = Math.max(1, Object.keys(loAll).length); /* LOs actually tested in the simulations taken (every LO for a 37-LO paper; a 40-question paper of a larger syllabus samples its LOs) */ const covered = Object.values(loAll).filter(o => o.c / o.t >= 0.6).length;
     r.score = Math.round(ws / wsum * 10) / 10; r.app = appT ? Math.round(appE / appT * 1000) / 10 : null; r.rec = recT ? Math.round(recE / recT * 1000) / 10 : null;
     r.min = Math.min(...used.map(a => a.result.pct)); r.cov = Math.round(covered / los * 100);
     r.freshPct = Math.round(used.reduce((s, a) => s + (a.fresh == null ? a.questions.length : a.fresh), 0) / used.reduce((s, a) => s + a.questions.length, 0) * 100);

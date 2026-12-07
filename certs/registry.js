@@ -12,7 +12,7 @@
  *   defaultExamDate – leave '' so every learner enters their own exam date
  *   files           – loaded lazily, in this order, when the certification is opened
  * Order in this list = order in the catalogue. */
-window.ICVER = '20261208'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
+window.ICVER = '20261209'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
 window.ICREGISTRY = [
   {
     id: 'ctfl-4',
@@ -28,7 +28,7 @@ window.ICREGISTRY = [
     officialUrl: 'https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0',
     defaultExamDate: '',
     files: ['cert.js', 'study-ch1.js', 'study-ch2.js', 'study-ch3.js', 'study-ch4.js', 'study-ch5.js', 'study-ch6.js', 'study-guide.js', 'detail-ch1.js', 'detail-ch2.js', 'detail-ch3.js', 'detail-ch4.js', 'detail-ch5.js', 'detail-ch6.js',
-      'q-ch1.js', 'q-ch2.js', 'q-ch3.js', 'q-ch4.js', 'q-ch4b.js', 'q-ch5.js', 'q-ch5b.js', 'q-ch6.js', 'q-extra.js']
+      'q-ch1.js', 'q-ch2.js', 'q-ch3.js', 'q-ch4.js', 'q-ch4b.js', 'q-ch5.js', 'q-ch5b.js', 'q-ch6.js', 'q-extra.js', 'q-sim-k1.js', 'q-sim-k2.js', 'q-sim-k3.js', 'sim-mocks.js']
   },
   {
     id: 'ct-genai',

@@ -23,6 +23,16 @@
       4: { K2: 6, K3: 5 },
       5: { K1: 1, K2: 5, K3: 3 },
       6: { K1: 1, K2: 1 }
+    },
+    // LO slots observed in every official sample set (A, B, C) and in the structure table: one K3 item per K3 LO; fixed K1 LOs in chapters 1, 2 and 6; K1 groups in chapters 3 and 5.
+    // Used by tools/build-sim.js only. Each slot lists the LOs it may be drawn from.
+    slots: {
+      1: { K1: [['FL-1.5.2'], ['FL-1.1.1', 'FL-1.2.2']] },
+      2: { K1: [['FL-2.1.2'], ['FL-2.1.3']] },
+      3: { K1: [['FL-3.1.1', 'FL-3.2.1', 'FL-3.2.3', 'FL-3.2.5'], ['FL-3.1.1', 'FL-3.2.1', 'FL-3.2.3', 'FL-3.2.5']] },
+      4: { K3: [['FL-4.2.1'], ['FL-4.2.2'], ['FL-4.2.3'], ['FL-4.2.4'], ['FL-4.5.3']] },
+      5: { K1: [['FL-5.1.2', 'FL-5.1.6', 'FL-5.2.1', 'FL-5.3.1']], K3: [['FL-5.1.4'], ['FL-5.1.5'], ['FL-5.5.1']] },
+      6: { K1: [['FL-6.2.1']] }
     }
   },
   topicTitles: {'1.1':'What is testing?','1.2':'Why is testing necessary?','1.3':'Testing principles','1.4':'Test activities, testware and test roles','1.5':'Essential skills and good practices','2.1':'Testing in the context of a software development lifecycle','2.2':'Test levels and test types','2.3':'Maintenance testing','3.1':'Static testing basics','3.2':'Feedback and the review process','4.1':'Test techniques overview','4.2':'Black-box test techniques','4.3':'White-box test techniques','4.4':'Experience-based test techniques','4.5':'Collaboration-based test approaches','5.1':'Test planning','5.2':'Risk management','5.3':'Test monitoring, control and completion','5.4':'Configuration management','5.5':'Defect management','6.1':'Tool support for testing','6.2':'Benefits and risks of test automation'},
