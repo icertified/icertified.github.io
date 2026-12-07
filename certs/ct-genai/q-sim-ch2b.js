@@ -42,14 +42,14 @@
     exp:'Syllabus 2.2.1 states that risk-based prioritisation needs information on the likelihood and impact of failure of each test condition, and can take regulatory aspects and defect history into account; the quality of the input drives the quality of the output, and the ranking still needs human review. Source code is not a substitute for risk ratings and does not express impact. A senior-risk-manager role changes the persona but supplies no data to base the judgement on. Ranking by earlier execution order repeats history instead of risk and would not reflect regulatory exposure or failure impact.' },
 
   { id:'s2b-005', ch:2, lo:'GenAI-2.2.1', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A tester must analyse a long requirements document for a loan-origination system: first find ambiguities, then derive test conditions, then prioritise them. An error at one stage would silently distort the next, so the tester wants to check each intermediate result before continuing.\n\nWhich prompting technique is MOST appropriate?',
+    q:'A tester must analyse an 80-page requirements document for a loan-origination system and produce ambiguity findings, test conditions and a risk-based priority order. A first attempt used one long prompt for all three results. The prioritised list looked plausible, but a review showed that several conditions rested on a misread interest-rate rule that the ambiguity list had not flagged, so the priorities were unusable. The tester can spend review time at defined points but cannot re-derive every result.\n\nWhich approach is MOST appropriate for the next attempt?',
     opts:[
-      'Few-shot prompting, with examples of ambiguity findings from earlier projects.',
-      'Prompt chaining, with one prompt for each stage of the analysis.',
-      'Meta prompting, asking the LLM to write the analysis prompt itself.',
-      'Zero-shot prompting, with one detailed structured prompt for the whole analysis.'
-    ], ans:[1],
-    exp:'Syllabus 2.2.5 recommends prompt chaining for complex tasks that need precision and human verification at each step, and names test analysis as a typical use. The task here decomposes into dependent stages whose intermediate results must be checked. Few-shot prompting fits repetitive tasks with a fixed output pattern, which is not the main need here. Meta prompting helps craft prompts for new tasks but gives no checkpoint between stages. A single zero-shot prompt delivers all stages at once, so an early error cannot be caught before it propagates.' },
+      'Run one prompt per result, ambiguities then conditions then priorities, and review each output before it is passed on.',
+      'Keep one prompt for the three results and add ambiguity findings from an earlier project as examples.',
+      'Ask the LLM to write the best possible analysis prompt, then run that prompt once on the whole document.',
+      'Keep one prompt for the three results and add a role, a fixed output structure and a request to flag uncertain items.'
+    ], ans:[0],
+    exp:'Syllabus 2.2.5 recommends prompt chaining for complex tasks that need precision, with the result of each step checked before the next. Here the three results depend on one another and the first attempt failed because an unflagged misreading propagated; a review after the ambiguity stage would have caught it. Examples from an earlier project show a format but add no checkpoint, so the error would still travel unseen. Asking the LLM to write the prompt helps when the tester cannot formulate one, which is not the problem, and still runs everything at once. A better-structured single prompt still produces all results together, so the same propagation can occur.' },
 
   { id:'s2b-006', ch:2, lo:'GenAI-2.2.1', k:'K3', type:'single', fmt:'promptCompare', tier:3, sim:true, noShuffle:true,
     q:'A tester has a user story and a GUI wireframe image for the zone-scheduling screen of a smart-irrigation app. Both are attached to the chat. The user story states the business rule that a schedule runs for 1 to 120 minutes. The tester wants an LLM to produce acceptance criteria (test analysis).\n\nWhich of the following structured prompts is BEST suited?',
@@ -93,14 +93,14 @@
     exp:'Syllabus 2.2.2 lists test data synthesis: GenAI can create representative, privacy-preserving synthetic data covering extreme situations without exposing sensitive information. Supplying schema and field rules instead of real records keeps personal data out of the prompt while still guiding realism and boundary coverage. Removing names from the output does not help because the real records were already sent to the LLM. A privacy-officer role changes the persona but the export is still submitted. Three real rows still expose genuine customer data and give little guidance on boundary and invalid values.' },
 
   { id:'s2b-010', ch:2, lo:'GenAI-2.2.2', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A tester must create test procedures for a new voice-controlled smart-speaker skill. The team has no earlier examples for this kind of product, and the tester is unsure how to formulate an effective prompt for the task.\n\nWhich prompting technique is MOST appropriate?',
+    q:'A tester must create test procedures for a new voice-controlled smart-speaker skill. The skill specification is available, but the team has no test procedures for any comparable product. The tester\'s first prompt, "Write test procedures for this skill", returned generic steps that ignored spoken-input aspects such as misrecognised phrases and background noise. The tester does not know which information and instructions the LLM needs to do better.\n\nWhich next step is MOST appropriate?',
     opts:[
-      'Meta prompting, co-creating the prompt with the LLM and refining it.',
-      'Few-shot prompting, with examples taken from earlier products.',
-      'Prompt chaining, with a separate prompt for each step of a procedure.',
-      'Zero-shot prompting, with a single short instruction.'
+      'Have the LLM propose a prompt from the specification and goal, listing what it still needs, then refine it.',
+      'Add three test procedures from a web-form project as examples and run the first prompt again on the specification.',
+      'Split the task into prompts for intents, spoken phrases and procedures, and check each result before the next prompt.',
+      'Run the same prompt again at a lower temperature and ask for more detailed steps per requirement.'
     ], ans:[0],
-    exp:'Syllabus 2.1.2 and 2.2.5 describe meta prompting as suited to flexible, dynamic tasks and to crafting prompts for new tasks; if the tester is unsure how to write a prompt, the tester can co-create it with the LLM and evaluate and refine it. Few-shot prompting needs good examples of the expected result, which do not exist for this new product. Prompt chaining decomposes a task that is already well understood and needs checkpoints; the difficulty here is formulating the prompt. A short zero-shot instruction leaves the tester’s uncertainty unresolved and gives no way to improve the prompt.' },
+    exp:'Syllabus 2.1.2 and 2.2.5 describe meta prompting as suited to new tasks and to cases where the tester cannot formulate the prompt: the LLM helps craft it and the tester evaluates and refines it. Here the failure comes from not knowing what to ask. Web-form procedures as examples would pull the output toward the wrong kind of product, since no suitable examples exist. Chaining adds checkpoints but still needs prompts the tester cannot yet write well. A lower temperature and more detail repeat the same underspecified request and do not tell the tester what information is missing.' },
 
   { id:'s2b-011', ch:2, lo:'GenAI-2.2.2', k:'K3', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'A tester gives an LLM a suite of 25 test cases for a warehouse-management system, each with a risk rating and its dependencies, and asks for an execution order. In the result, TC-14 (ship pallet) is scheduled before TC-09 (create pallet), although TC-14 depends on TC-09, and two high-risk cases appear last. The explanation that comes with the ranking sounds convincing.\n\nWhat is the MOST appropriate next action?',
@@ -144,14 +144,14 @@
     exp:'Syllabus 2.2.3 (test report analysis) proceeds from analysing the results against the specification, through clustering similar defects and maintaining the known-anomalies list, to a final cross-check, each step linked to the next. A manual review of the discrepancy list must come before clustering so the next step starts from a verified result: ii, v, i, iv, iii. Clustering before the review builds clusters on unchecked discrepancies. Updating the known-anomalies list before clustering means the list receives individual failures instead of grouped ones. Clustering before comparing with the specification has no verified discrepancies to group.' },
 
   { id:'s2b-015', ch:2, lo:'GenAI-2.2.3', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A mobile banking app was redesigned, and 40 GUI regression scripts fail because element locators changed. The team has repaired three scripts by hand and wants the LLM to repair the rest in exactly the same pattern.\n\nWhich prompting technique is MOST appropriate?',
+    q:'After a redesign of a mobile banking app, 40 GUI regression scripts fail because element locators changed. The team repaired three scripts by hand. All three applied the same change: old locators were replaced by new accessibility identifiers that follow an internal naming convention, which is not written down anywhere. The remaining 37 scripts need the same kind of change, and a tester will run each repaired script afterwards.\n\nWhich approach is MOST appropriate for the remaining scripts?',
     opts:[
-      'Meta prompting, letting the LLM design the repair prompt.',
-      'Prompt chaining, with one prompt per changed element.',
-      'Few-shot prompting, with the three repaired scripts as examples.',
-      'Zero-shot prompting, with a description of the new screens.'
-    ], ans:[2],
-    exp:'Syllabus 2.2.5 recommends few-shot prompting for repetitive tasks with a specific pattern: the repaired scripts show the model the locator conventions and the expected result, so the other 37 scripts are adapted consistently (self-healing and adaptive tests, Syllabus 2.2.3). Meta prompting suits crafting prompts for new tasks, but the task and the target pattern are already clear. Prompt chaining per element adds many steps without demonstrating the pattern. A zero-shot description of the new screens gives no reference for the repair style, so results vary between scripts.' },
+      'Give the LLM the old and repaired versions of the three scripts and run the remaining scripts through one repeated prompt.',
+      'Describe the redesigned screens and their new identifiers in words and ask the LLM to update each script accordingly.',
+      'Create one prompt per changed element in a script and check each repaired element before the next prompt.',
+      'Ask the LLM to design a repair prompt from the failing scripts, then use that prompt on the 37 scripts.'
+    ], ans:[0],
+    exp:'Syllabus 2.2.5 recommends few-shot prompting for repetitive tasks with a specific pattern. The three before-and-after scripts carry the undocumented naming convention, so the other 37 are changed consistently, and the later test run is the check (self-healing tests, Syllabus 2.2.3). A written description of the screens cannot express a convention nobody has recorded, so identifiers would vary between scripts. Chaining per element multiplies prompts for a pattern that does not need stepwise verification. A generated repair prompt would lack the convention too, since the task and the pattern are already clear from the examples.' },
 
   { id:'s2b-016', ch:2, lo:'GenAI-2.2.3', k:'K3', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'After a merge into the premium-calculation module of an insurance system, the team asks an LLM to analyse the code diff and recommend which of the 300 automated regression tests the CI pipeline should run. The LLM proposes 12 tests and describes the affected areas.\n\nWhich action is MOST appropriate?',
@@ -215,14 +215,14 @@
     exp:'Syllabus 2.2.3 and chapter 3 require that GenAI output be checked depending on the associated risk; control decisions rest on correct monitoring data. The tester verifies the summary against the source export, finds why the figures differ and corrects the data handling or prompt before any decision. A more detailed justification can sound convincing while staying wrong. Forwarding the summary with a comment passes on figures known to be inconsistent. A lower temperature may reduce variability but does not verify correctness and can repeat the same misreading.' },
 
   { id:'s2b-022', ch:2, lo:'GenAI-2.2.4', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'At the end of each iteration, a test manager wants an LLM to reconcile execution data from two tools, compute progress and defect-trend metrics, detect deviations from the plan and then propose control actions. Wrong numbers in an early step would mislead the later steps, so the figures must be verified before they are used.\n\nWhich prompting technique is MOST appropriate?',
+    q:'At the end of each iteration, a test manager exports execution results from two tools that use different status names ("Blocked" in one, "On hold" in the other). The manager wants the LLM to reconcile the two exports, compute progress and defect-trend metrics, detect deviations from the plan and propose control actions. In the last iteration a single prompt produced a report whose executed-test total was too high, and a deviation action was planned on that figure. The manager can check totals against the tool exports in a few minutes.\n\nWhich approach is MOST appropriate this time?',
     opts:[
-      'Prompt chaining, with one prompt for each stage of the task.',
-      'Few-shot prompting, with metric tables from past iterations as examples.',
-      'Meta prompting, asking the LLM to propose the metrics and the control actions itself.',
-      'Zero-shot prompting, with one prompt covering reconciliation, metrics and actions.'
+      'Run separate prompts for reconciliation, metrics, deviations and actions, and check the reconciled totals before the metrics prompt.',
+      'Use one prompt with both exports and last iteration\'s report as an example of the expected output.',
+      'Ask the LLM to write a reporting prompt once and reuse it each iteration without further checks.',
+      'Use one prompt with a role, the metric formulas and a request to show its calculations for each figure.'
     ], ans:[0],
-    exp:'Syllabus 2.2.5 recommends prompt chaining for complex tasks requiring precision with verification at each step; each stage’s result is checked before it feeds the next prompt. Here reconciliation, metrics, deviation detection and control proposals depend on each other. Few-shot prompting would fix a layout through examples but not give a point to verify intermediate numbers. Meta prompting helps design prompts, not validate data between stages. A single zero-shot prompt does everything at once, so a reconciliation error would reach the control proposals unnoticed.' },
+    exp:'Syllabus 2.2.5 recommends prompt chaining for complex tasks needing precision, with each result verified before the next step. The stages depend on each other and the earlier wrong total fed the action, so the reconciled figures should be checked before metrics and actions are produced. A previous report as an example shows the layout, not whether the new totals are right. A generated prompt reused without checks repeats the earlier failure. A single prompt that shows its calculations still delivers actions in the same response, so a wrong reconciliation has already shaped them when the manager sees it.' },
 
   { id:'s2b-023', ch:2, lo:'GenAI-2.2.4', k:'K3', type:'single', fmt:'chainOrder', tier:3, sim:true,
     q:'A test manager uses prompt chaining for test monitoring and control in a smart-meter project. The planned steps are listed in random order:\n\ni. Ask the LLM to compare the verified metrics with the plan targets and list deviations and likely risks.\nii. Ask the LLM to propose control actions, such as reprioritising tests or reallocating testers, for the listed deviations.\niii. Export execution and defect data from the test management tool and ask the LLM to compute progress and defect-trend metrics.\niv. Check the computed metrics against the figures in the tool and correct them.\nv. Ask the LLM to write a plain-language summary of the deviations and proposed actions for stakeholders.\n\nWhich sequence of steps is MOST appropriate?',
@@ -276,32 +276,32 @@
     exp:'Syllabus 2.2.5 describes the combination: meta prompting creates an initial prompt (iii); that prompt may contain examples which must be adapted, which is few-shot prompting (i); finally the task is divided into subtasks so intermediate results can be validated, which is prompt chaining (ii). The final output is then evaluated (iv) and the refined prompt shared (v, Syllabus 2.3.2). Sharing the prompt before the evaluation spreads an unproven prompt. Starting with the chain, or adapting examples before the generated prompt exists, reverses the dependency between the techniques.' },
 
   { id:'s2b-028', ch:2, lo:'GenAI-2.2.5', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A tester must turn a 20-step end-to-end test case for a railway ticket-vending machine into an automated script. Each step has to be implemented and checked for functional correctness, because later steps rely on the state left by earlier ones.\n\nWhich prompting technique is MOST appropriate?',
+    q:'A tester must automate a 20-step end-to-end test case for a railway ticket-vending machine using the team\'s keyword library. The payment state set in steps 6 to 8 determines what steps 9 to 14 must do. A script generated from the whole test case in one prompt failed at step 9; the cause was a wrong assumption in step 7, found only when the script ran. Scripts for two other machines exist, but their flows differ.\n\nWhich approach is MOST appropriate?',
     opts:[
-      'Few-shot prompting, with scripts for other machines as examples.',
-      'Prompt chaining, with prompts for groups of consecutive steps.',
-      'Meta prompting, asking the LLM to write the script-generation prompt.',
-      'Zero-shot prompting, with the complete test case in one prompt.'
+      'Generate the script from the whole test case in one prompt, giving the two other machines\' scripts as examples.',
+      'Generate the script in groups of consecutive steps, running and checking each group before the next group is requested.',
+      'Ask the LLM to write the script-generation prompt, then run that prompt once on the whole test case.',
+      'Generate the script from the whole test case in one prompt that lists the keyword library and asks the LLM to state its assumptions.'
     ], ans:[1],
     exp:'Syllabus 2.2.5 lists test automation among the uses of prompt chaining, where each step is checked for functional correctness before continuing. The dependency between steps makes intermediate verification essential. Few-shot examples from other machines show a style but do not verify the logic of this flow. Meta prompting helps to create a prompt, not to validate each part of the script. One zero-shot prompt with the whole test case yields a script whose faulty early steps are found late, if at all.' },
 
   { id:'s2b-029', ch:2, lo:'GenAI-2.2.5', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A test lead supports a team that receives new, varied test tasks every week, for example log analysis, data synthesis and report summaries. Designing a good prompt for each task costs the testers too much effort, and the lead wants to use the LLM’s own knowledge of effective prompts.\n\nWhich prompting technique is MOST appropriate?',
+    q:'A test team receives a different kind of task nearly every week: log analysis, test data synthesis, a defect-report summary, a migration checklist. Inputs and expected outputs differ each time. The prompt library built last quarter holds 14 prompts, and almost none was used twice. Testers say that writing a good prompt for an unfamiliar task type takes longer than doing the task by hand.\n\nWhich approach is MOST appropriate for the coming weeks?',
     opts:[
-      'Prompt chaining, splitting each task into verified subtasks.',
-      'Few-shot prompting, with one fixed set of examples for each task.',
-      'Meta prompting, with the LLM drafting prompts that the testers refine.',
-      'Zero-shot prompting, with a standard prompt for each task.'
-    ], ans:[2],
-    exp:'Syllabus 2.1.2 says meta prompting is beneficial when efficiency and prompt optimisation are critical because it reduces the manual effort of designing prompts, and 2.2.5 recommends it for flexible, dynamic tasks and for crafting prompts for new tasks. Prompt chaining addresses precision within one complex task, not the effort of designing prompts for varied tasks. A fixed example set would only fit tasks of the same pattern, which the varied weekly tasks do not share. A standard zero-shot prompt cannot adapt to the different tasks and does not use the LLM’s knowledge of effective prompts.' },
+      'Give the LLM a short task description and have it draft a prompt, then review and refine it before use.',
+      'Grow the library with a few-shot prompt per past task type and pick the closest one for a new task.',
+      'Split a new task into stages with one prompt each and have a tester verify each stage\'s result.',
+      'Insert the task description into one standard structured prompt template used for the weekly tasks.'
+    ], ans:[0],
+    exp:'Syllabus 2.1.2 says meta prompting suits situations where efficiency and prompt optimisation matter, and 2.2.5 recommends it for flexible, dynamic tasks and for crafting prompts for new tasks, using the LLM\'s knowledge of effective prompts. Last quarter\'s library was rarely reused, so a larger few-shot library would repeat that waste, since examples fit only tasks of one pattern. Chaining adds verification inside a task but does not reduce the effort of writing prompts. A single template cannot adapt to inputs and outputs that differ each week, and it leaves the testers\' difficulty with unfamiliar tasks unsolved.' },
 
   { id:'s2b-030', ch:2, lo:'GenAI-2.2.5', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
-    q:'A tester must convert 300 free-text incident tickets from a public-transport operator into records with a strict, identical JSON structure for a defect dashboard. Five correctly converted tickets already exist.\n\nWhich prompting technique is MOST appropriate?',
+    q:'A tester must convert 300 free-text incident tickets from a public-transport operator into JSON records for a defect dashboard that rejects any record whose field names or severity values differ from its fixed structure. Tickets use mixed wording for severity ("urgent", "sev 2", "minor-ish"). A first attempt described the structure in words in the prompt; the output mixed "Severity" and "severity" and invented severity values. Five tickets have already been converted correctly by hand, including the severity mapping.\n\nWhich approach is MOST appropriate?',
     opts:[
-      'Few-shot prompting, with the converted tickets as examples.',
-      'Prompt chaining, with a manual review after each ticket.',
-      'Meta prompting, with the LLM designing the JSON structure.',
-      'Zero-shot prompting, with the JSON schema described in words.'
+      'Put the five converted tickets in the prompt as input-output pairs and check output batches against the dashboard structure.',
+      'Repeat the prompt with a stricter word description of the structure and a lower temperature.',
+      'Process each ticket with its own prompt and a manual review of the result before the next ticket.',
+      'Have the LLM propose a JSON structure from sample tickets and then convert the 300 tickets with it.'
     ], ans:[0],
-    exp:'Syllabus 2.2.5 recommends few-shot prompting for repetitive tasks with a specific or constrained output format: the converted tickets show the model the exact structure and how free text maps to fields, so 300 results stay consistent. Prompt chaining with a review per ticket suits complex tasks needing step-by-step verification and would add large effort for a repetitive conversion. Meta prompting would let the LLM design a structure although the structure is already fixed by the dashboard. A zero-shot description in words leaves more room for deviations in field names and formats than concrete examples do.' }
+    exp:'Syllabus 2.2.5 recommends few-shot prompting for repetitive tasks with a specific or constrained output format. The five converted tickets show exact field names and how mixed severity wording maps to allowed values, which the word description failed to convey. A stricter description with lower temperature repeats the approach that already failed. A prompt and manual review per ticket suits complex tasks needing stepwise verification and would be heavy for 300 uniform conversions. A structure proposed by the LLM would conflict with the dashboard, whose structure is already fixed.' }
 );
