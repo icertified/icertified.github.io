@@ -145,6 +145,7 @@
           : `<div class="name-box"><input id="heroName" maxlength="40" placeholder="Your name" aria-label="Your name" autocomplete="name"><button class="btn btn-light btn-lg" id="heroGo">Get started ${icon('arrowR', 18)}</button></div>`}
       </div><div class="col-lg-4 d-flex justify-content-lg-end">${countTile}</div></div></section>
       ${res ? `<a class="ic-resume mb-4" href="#" data-go="${esc(res.h)}"><span class="ico">${icon('play', 20)}</span><span class="tx"><small>Continue where you left off</small><b>${esc(res.label)}</b>${res.exam ? `<small>${esc(res.sub)}</small>` : ''}</span>${icon('arrowR', 18)}</a>` : ''}
+      ${IC.readinessHtml ? IC.readinessHtml(cert) : ''}
       <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico">${icon('book', 22)}</div><div><b>${spPct}%</b><span>Study progress (${sp.done}/${sp.total})</span></div></div></div>
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('list', 22)}</div><div><b>${at.length}</b><span>Tests completed</span></div></div></div>

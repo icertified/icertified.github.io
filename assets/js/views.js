@@ -53,6 +53,15 @@
     IC.$('#exClr', m.el).onclick = () => { IC.store.set('examDate.' + cert.id, ''); m.hide(); IC.route(); };
   };
 
+  // ---------- readiness panel (Exam-Simulation evidence only) ----------
+  IC.readinessHtml = cert => {
+    const r = IC.readiness(cert);
+    if (!r.available) return `<div class="callout warn mb-4"><b>Exam readiness: not available yet</b>${esc(r.reason)}</div>`;
+    const cls = { ready: 'good', borderline: 'warn', early: 'warn', not: 'bad', none: 'warn' }[r.verdict] || 'warn';
+    const stats = r.score == null ? '' : `<div class="kv mt-2 mb-2"><div><b>${r.score}%</b><span>Weighted simulation score</span></div><div><b>${r.app == null ? '—' : r.app + '%'}</b><span>Scenario / application</span></div><div><b>${r.rec == null ? '—' : r.rec + '%'}</b><span>Recall items</span></div><div><b>${r.cov}%</b><span>LO coverage (≥ 60%)</span></div><div><b>${r.freshPct}%</b><span>New to you</span></div></div>`;
+    return `<div class="callout ${cls} mb-4"><b>Exam readiness: ${esc(r.title)}</b>${esc(r.text)}${stats}<div class="small text-muted">Based only on your last ${r.used} timed Exam Simulation${r.used === 1 ? '' : 's'} (${r.n} taken${r.overtime ? ', ' + r.overtime + ' over time and ignored' : ''}). Learning and practice scores never count. Questions you have already seen weigh less.</div></div>`;
+  };
+
   // ---------- start dialog ----------
   IC.startDialog = (cert, spec) => {
     const info = IC.specInfo(cert, spec); const active = IC.activeAttempt(cert.id);
@@ -61,8 +70,8 @@
       <div class="modal-body">
         <p class="text-muted mb-3">${esc(spec.subtitle || '')}</p>
         <div class="kv mb-3"><div><b>${info.n}</b><span>questions</span></div><div><b>${info.minutes} min</b><span>suggested time</span></div><div><b>${info.total}</b><span>points</span></div><div><b>${info.pass != null ? info.pass : '65%'}</b><span>${info.pass != null ? 'to pass' : 'pass mark'}</span></div></div>
-        <div class="fw-semibold mb-2">Choose a mode</div>
-        <div class="row g-2 mb-3">
+        ${spec.sim ? '<div class="callout warn mb-3"><b>Exam Simulation</b>Timed, no hints, answers and explanations only after you submit. Only simulations in exam mode count towards your readiness.</div>' : '<div class="fw-semibold mb-2">Choose a mode</div>'}
+        <div class="row g-2 mb-3" ${spec.sim ? 'style="display:none"' : ''}>
           <div class="col-6"><label class="mode-card"><input type="radio" name="mode" value="exam" ${spec.mode === 'exam' ? 'checked' : ''}><b>Exam mode</b><div class="small text-muted">Timed. Answers and explanations shown only at the end – like the real exam.</div></label></div>
           <div class="col-6"><label class="mode-card"><input type="radio" name="mode" value="practice" ${spec.mode !== 'exam' ? 'checked' : ''}><b>Practice mode</b><div class="small text-muted">Untimed. Check each answer and read the explanation straight away.</div></label></div>
         </div>
@@ -127,11 +136,11 @@
   // ---------- WHOLE TESTS ----------
   IC.v.whole = cert => {
     const cat = IC.catalogue(cert);
-    view(`<h1 class="ic-page-title">Whole tests</h1><p class="ic-sub">Full-length papers that follow the real exam: ${cert.exam.questions} questions, ${cert.exam.totalPoints} points, ${cert.exam.minutes} minutes, pass at ${IC.passMark(cert, cert.exam.totalPoints)} points (${cert.exam.passPercent}%).</p>
+    view(`<h1 class="ic-page-title">${cert.sim ? 'Exam Simulations' : 'Whole tests'}</h1><p class="ic-sub">Full-length papers that follow the real exam: ${cert.exam.questions} questions, ${cert.exam.totalPoints} points, ${cert.exam.minutes} minutes, pass at ${IC.passMark(cert, cert.exam.totalPoints)} points (${cert.exam.passPercent}%).</p>
       <div class="ic-card pad mb-4"><div class="d-flex flex-wrap gap-4 align-items-center"><div class="kv flex-grow-1"><div><b>${cert.exam.questions}</b><span>questions</span></div><div><b>${cert.exam.minutes} min</b><span>time</span></div><div><b>${cert.exam.totalPoints}</b><span>points</span></div><div><b>${IC.passMark(cert, cert.exam.totalPoints)}</b><span>to pass</span></div></div></div></div>
       ${cat.official.length ? `<h5 class="mb-2">Official ISTQB paper</h5><div class="ic-card mb-4">${cat.official.map(s => specRow(cert, s, '<span class="ribbon off">Official</span>')).join('')}</div>` : ''}
-      <h5 class="mb-2">iCertified mock exams</h5><div class="ic-card mb-4">${cat.mocks.map(s => specRow(cert, s)).join('')}${specRow(cert, cat.random, '<span class="ribbon">Random</span>')}</div>
-      <div class="callout good"><b>Tip</b>Aim for 80% or more in two consecutive mocks before exam day – the real pass mark is ${cert.exam.passPercent}%.</div>
+      ${cert.sim ? IC.readinessHtml(cert) : ''}<h5 class="mb-2">${cert.sim ? 'iCertified Exam Simulations' : 'iCertified mock exams'}</h5><div class="ic-card mb-4">${cat.mocks.map(s => specRow(cert, s)).join('')}${specRow(cert, cat.random, '<span class="ribbon">Random</span>')}</div>
+      ${cert.sim ? `<div class="callout"><b>How to use these</b>Use chapter tests and practice mode to learn. Use simulations only to measure. Your readiness verdict comes from simulations alone, because high scores on easy practice questions can give a false impression of readiness.</div>` : `<div class="callout warn"><b>Note</b>These mock exams have not been calibrated against the official ISTQB sample paper, so a high score here does not show exam readiness. Take the official sample exams from ISTQB as your benchmark (link below).</div>`}
       ${cert.reg.officialUrl ? `<div class="callout mt-3"><b>Official sample exams</b>ISTQB publishes free sample exams with answers for this certification. Take them straight from the source: <a href="${esc(cert.reg.officialUrl)}" target="_blank" rel="noopener">istqb.org – ${esc(cert.short)}</a>. They are © ISTQB and are not copied into iCertified.</div>` : ''}`);
   };
 
@@ -141,13 +150,13 @@
     if (!list.length) return view(`<h1 class="ic-page-title">My results</h1><div class="ic-card empty mt-3">${icon('chart', 36)}<h5 class="mt-2">No completed tests yet</h5><p>Take a quiz or a mock exam and your scores and weak areas will show up here.</p><button class="btn btn-primary" data-go="#/start">Start exam</button></div>`);
     const lst = IC.latestState(cert); const best = Math.max(...list.map(a => a.result.pct)); const passes = list.filter(a => a.result.pass).length;
     const weakest = cert.chapters.map(c => ({ c, s: st[c.n] })).filter(x => x.s && x.s.t).sort((a, b) => a.s.c / a.s.t - b.s.c / b.s.t)[0];
-    view(`<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="ic-page-title">My results</h1><div class="text-muted">${esc(IC.name() || '')}</div></div>
+    view(`${cert.sim ? IC.readinessHtml(cert) : ''}<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="ic-page-title">My results</h1><div class="text-muted">${esc(IC.name() || '')}</div></div>
       <div class="d-flex gap-2"><button class="btn btn-primary" data-start="${esc(cat.quick.mistakes.id)}" ${wrong ? '' : 'disabled'}>${icon('refresh', 18)} Retry all my past mistakes (${wrong})</button><button class="btn btn-soft" data-act="clear">${icon('trash', 18)} Clear history</button></div></div>
       <div class="row g-3 mb-4"><div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico">${icon('list', 22)}</div><div><b>${list.length}</b><span>Tests completed</span></div></div></div>
-      <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico w">${icon('award', 22)}</div><div><b>${best}%</b><span>Best score</span></div></div></div>
+      <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico w">${icon('award', 22)}</div><div><b>${best}%</b><span>Best score (any test)</span></div></div></div>
       <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('check', 22)}</div><div><b>${passes}/${list.length}</b><span>Passed (≥ ${cert.exam.passPercent}%)</span></div></div></div>
       <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico">${icon('target', 22)}</div><div><b>${weakest ? 'Ch ' + weakest.c.n : '—'}</b><span>Weakest chapter</span></div></div></div></div>
       <div class="row g-3"><div class="col-lg-5"><div class="ic-card pad h-100"><h5 class="mb-3">Accuracy by chapter</h5>${cert.chapters.map(c => accBar('Chapter ' + c.n, (st[c.n] || {}).c || 0, (st[c.n] || {}).t || 0)).join('')}${weakest ? `<div class="callout warn"><b>Focus next</b>Chapter ${weakest.c.n} “${esc(weakest.c.title)}” – <a href="#/study/${weakest.c.n}">review the notes</a> or <a href="#/chapters/${weakest.c.n}">practise it</a>.</div>` : ''}</div></div>
-      <div class="col-lg-7"><div class="ic-card">${list.map(a => `<div class="setrow"><div class="t"><b>${esc(a.title)}</b><small>${IC.fmtDate(a.ended || a.started)} · ${a.mode} · ${a.result.correct}/${a.result.n} correct · ${IC.fmtDur((a.ended || a.started) - a.started >= 0 ? ((a.ended || a.started) - a.started) / 1000 : 0)}</small></div><span class="chip ${a.result.pass ? 'ok' : 'bad'}">${a.result.pct}% · ${a.result.pass ? 'Pass' : 'Fail'}</span><button class="btn btn-soft btn-sm" data-go="#/result/${a.id}">Review</button>${(() => { const k = IC.missedIn(cert, a, false, lst).length; return k ? `<button class="btn btn-outline-primary btn-sm ms-1" data-start="retry-${a.id}" title="Replay only the questions from this test that you have not answered correctly since">${icon('refresh', 14)} Retry ${k} missed</button>` : ''; })()}</div>`).join('')}</div></div></div>`);
+      <div class="col-lg-7"><div class="ic-card">${list.map(a => `<div class="setrow"><div class="t"><b>${esc(a.title)}</b><small>${IC.fmtDate(a.ended || a.started)} · ${a.sim ? 'exam simulation' : a.mode} · ${a.result.correct}/${a.result.n} correct · ${IC.fmtDur((a.ended || a.started) - a.started >= 0 ? ((a.ended || a.started) - a.started) / 1000 : 0)}</small></div><span class="chip ${a.result.pass ? 'ok' : 'bad'}">${a.result.pct}% · ${a.result.pass ? 'Pass' : 'Fail'}</span><button class="btn btn-soft btn-sm" data-go="#/result/${a.id}">Review</button>${(() => { const k = IC.missedIn(cert, a, false, lst).length; return k ? `<button class="btn btn-outline-primary btn-sm ms-1" data-start="retry-${a.id}" title="Replay only the questions from this test that you have not answered correctly since">${icon('refresh', 14)} Retry ${k} missed</button>` : ''; })()}</div>`).join('')}</div></div></div>`);
   };
 })();

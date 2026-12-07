@@ -8,7 +8,7 @@
   const loading = {};
   function loadScript(src) {
     return new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = src; s.async = false;
+      const s = document.createElement('script'); s.src = src + (window.ICVER ? '?v=' + window.ICVER : ''); s.async = false;
       s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s);
     });
   }
@@ -21,6 +21,8 @@
       cert.questions = (window.ICQ && window.ICQ[id]) || [];
       cert.qmap = {}; cert.questions.forEach(q => { cert.qmap[q.id] = q; });
       cert.study = (window.ICSTUDY && window.ICSTUDY[id]) || null;
+      // Exam-Simulation index (built by tools/build-sim.js): eligible item ids + pre-built, audited mock exams. Absent = bank not calibrated yet.
+      cert.sim = (window.ICSIM && window.ICSIM[id]) || null; cert.simSet = cert.sim ? new Set(cert.sim.eligible) : null;
       cert.__ready = true; return cert;
     });
     return loading[id];
@@ -37,7 +39,7 @@
     Object.keys(cert.exam.blueprint).map(Number).sort().forEach(ch => {
       const bp = cert.exam.blueprint[ch];
       Object.keys(bp).forEach(k => {
-        let cand = IC.pool(cert, q => q.ch === ch && q.k === k);
+        let cand = IC.pool(cert, q => q.ch === ch && q.k === k && (!cert.simSet || cert.simSet.has(q.id)));
         cand = IC.shuffle(cand, rnd);
         if (used) cand.sort((a, b) => (used[a.id] || 0) - (used[b.id] || 0)); // stable: prefer unused
         const take = cand.slice(0, bp[k]); take.forEach(q => { if (used) used[q.id] = (used[q.id] || 0) + 1; }); out.push(...take);
@@ -56,11 +58,12 @@
       cat.official.push({ id: sid, kind: 'official', title: offTitle[sid] || sid, subtitle: 'Official ISTQB sample paper – questions exactly as published', qids: qs.map(q => q.id), minutes: cert.exam.minutes, shuffleOpts: false, mode: 'exam', ordered: true });
     });
     const used = {}; const nMock = cert.exam.mockCount || 5;
-    for (let m = 1; m <= nMock; m++) {
+    if (cert.sim) cert.sim.mocks.forEach(m => cat.mocks.push({ id: 'sim-' + m.n, kind: 'sim', sim: true, title: `Exam Simulation ${m.n}`, subtitle: 'Calibrated to the official ISTQB sample paper: exact exam structure, scenario/application items, plausible distractors, no repeated questions between simulations', qids: m.qids, minutes: cert.exam.minutes, shuffleOpts: true, mode: 'exam', ordered: true }));
+    else for (let m = 1; m <= nMock; m++) {
       const qs = blueprintDraw(cert, IC.rng(IC.hashStr(cert.id + 'mock' + m)), used);
       cat.mocks.push({ id: 'mock-' + m, kind: 'mock', title: `iCertified Mock Exam ${m}`, subtitle: 'Full-length mock built to the official exam blueprint', qids: qs.map(q => q.id), minutes: cert.exam.minutes, shuffleOpts: true, mode: 'exam', ordered: true });
     }
-    cat.random = { id: 'random-whole', kind: 'random', title: 'iCertified Whole Test – Random Draw', subtitle: 'A fresh exam drawn to the official blueprint – questions you have not seen yet come first', gen: 'blueprint', minutes: cert.exam.minutes, shuffleOpts: true, mode: 'exam', ordered: true };
+    cat.random = { id: 'random-whole', kind: cert.sim ? 'sim' : 'random', sim: !!cert.sim, title: cert.sim ? 'Exam Simulation – Random Draw' : 'iCertified Whole Test – Random Draw', subtitle: cert.sim ? 'A fresh simulation drawn to the official blueprint from calibrated questions – questions you have not seen yet come first' : 'A fresh exam drawn to the official blueprint – questions you have not seen yet come first', gen: 'blueprint', minutes: cert.exam.minutes, shuffleOpts: true, mode: 'exam', ordered: true };
     cert.chapters.forEach(chp => {
       const pool = IC.pool(cert, q => q.ch === chp.n);
       // One practice test per syllabus topic (e.g. 4.2 Black-box test techniques); big topics are split into parts of at most 20 questions.
@@ -153,17 +156,18 @@
     else qs = unseenFirst(cert, IC.pool(cert, q => q.ch === spec.ch), spec.n);
     if (spec.shuffleQ) qs = IC.shuffle(qs);
     if (!qs.length) qs = IC.shuffle(IC.pool(cert)).slice(0, spec.n || 10);
+    const seenBefore = IC.seen(cert.id); const fresh = qs.filter(q => !seenBefore[q.id]).length;
     IC.markSeen(cert.id, qs.filter(q => q.pool !== false).map(q => q.id));
     const questions = qs.map(q => {
       let perm = q.opts.map((_, i) => i);
-      if (spec.shuffleOpts && !comboOpts(q)) perm = IC.shuffle(perm);
+      if (spec.shuffleOpts && !comboOpts(q) && !q.noShuffle) perm = IC.shuffle(perm);
       return { id: q.id, perm };
     });
     const exam = o.mode === 'exam';
     return {
       id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
       cert: cert.id, specId: spec.id, title: spec.title, kind: spec.kind, ch: spec.ch || null,
-      name: o.name, mode: o.mode, extra: !!o.extra, started: Date.now(),
+      name: o.name, mode: o.mode, extra: !!o.extra, started: Date.now(), sim: !!spec.sim && o.mode === 'exam', fresh,
       limit: exam ? Math.round(spec.minutes * 60 * (o.extra ? 1.25 : 1)) : 0,
       questions, answers: {}, flags: {}, checked: {}, cur: 0, finished: false
     };
@@ -196,6 +200,44 @@
   IC.bestFor = (certId, specId) => {
     const l = IC.attempts(certId).filter(a => a.specId === specId && a.result);
     if (!l.length) return null; return l.reduce((b, a) => (a.result.pct > b.result.pct ? a : b));
+  };
+  // ---------- readiness (Exam-Simulation evidence only) ----------
+  // Evidence = finished, timed Exam-Simulation attempts. Practice / chapter / quick tests never count.
+  // Each attempt is weighted by how many of its questions were new to the learner (memorised items prove little).
+  const isApp = q => q.k === 'K3' || q.tier === 3;
+  IC.readiness = cert => {
+    if (!cert.sim) return { available: false, reason: 'The question bank for this certification has not yet been calibrated against the official sample papers, so no exam-readiness verdict can be given. Scores here are practice scores only.' };
+    const all = IC.attempts(cert.id).filter(a => a.sim && a.result && a.mode === 'exam');
+    const inTime = a => !a.limit || ((a.ended || a.started) - a.started) / 1000 <= a.limit + 5;
+    const used = all.filter(inTime).slice(0, 3); const overtime = all.length - all.filter(inTime).length;
+    const r = { available: true, n: all.length, used: used.length, overtime, need: 3 };
+    if (!used.length) { r.verdict = 'none'; r.title = 'No exam-simulation evidence yet'; r.text = 'Take an Exam Simulation (timed, no feedback until the end). Practice and chapter scores are not evidence of exam readiness.'; return r; }
+    let ws = 0, wsum = 0, appE = 0, appT = 0, recE = 0, recT = 0; const loAll = {};
+    used.forEach(a => {
+      const f = a.questions.length ? (a.fresh == null ? 1 : a.fresh / a.questions.length) : 1; const w = 0.3 + 0.7 * f; ws += w * a.result.pct; wsum += w;
+      a.questions.forEach(it => { const q = cert.qmap[it.id]; if (!q) return; const pts = IC.points(cert, q), ok = IC.isCorrect(q, a.answers[it.id]);
+        if (isApp(q)) { appT += pts; if (ok) appE += pts; } else { recT += pts; if (ok) recE += pts; } });
+    });
+    all.forEach(a => a.questions.forEach(it => { const q = cert.qmap[it.id]; if (!q) return; const o = loAll[q.lo] = loAll[q.lo] || { c: 0, t: 0 }; o.t++; if (IC.isCorrect(q, a.answers[it.id])) o.c++; }));
+    const los = cert.chapters.reduce((n, c) => n + c.los.length, 0); const covered = Object.values(loAll).filter(o => o.c / o.t >= 0.6).length;
+    r.score = Math.round(ws / wsum * 10) / 10; r.app = appT ? Math.round(appE / appT * 1000) / 10 : null; r.rec = recT ? Math.round(recE / recT * 1000) / 10 : null;
+    r.min = Math.min(...used.map(a => a.result.pct)); r.cov = Math.round(covered / los * 100);
+    r.freshPct = Math.round(used.reduce((s, a) => s + (a.fresh == null ? a.questions.length : a.fresh), 0) / used.reduce((s, a) => s + a.questions.length, 0) * 100);
+    const pass = cert.exam.passPercent;
+    r.index = Math.round(0.5 * r.score + 0.2 * (r.app == null ? r.score : r.app) + 0.15 * r.cov + 0.15 * r.min);
+    const appWeak = r.app != null && r.app < 60, recStrong = r.rec != null && r.rec >= 75;
+    if (r.score < pass || r.min < pass - 5 || appWeak) {
+      r.verdict = 'not'; r.title = 'Not yet exam-ready';
+      r.text = appWeak && recStrong ? 'You recognise the content but do not yet apply it: recall items are strong while scenario/application items are below 60%. This is the gap the real exam exposes.'
+        : r.score < pass ? 'Your weighted simulation score is below the ' + pass + '% pass mark.'
+        : appWeak ? 'Scenario/application items are below 60%.' : 'One recent simulation was clearly below the pass mark - results are not consistent yet.';
+    } else if (used.length < r.need) { r.verdict = 'early'; r.title = 'Promising, not enough evidence yet'; r.text = used.length + ' of ' + r.need + ' timed simulations completed. A readiness verdict needs at least ' + r.need + '.'; }
+    else if (r.score < pass + 10 || r.cov < 85 || (r.app != null && r.app < 65) || r.freshPct < 60) {
+      r.verdict = 'borderline'; r.title = 'Borderline';
+      r.text = r.freshPct < 60 ? 'Many questions in these simulations were already familiar, so the score may overstate your readiness. Use the random simulation for unseen questions.'
+        : r.cov < 85 ? 'Some Learning Objectives are still below 60% in simulations.' : 'Pass-level but with little margin (aim for ' + (pass + 10) + '%+ with scenario/application accuracy of 65%+).';
+    } else { r.verdict = 'ready'; r.title = 'Exam-ready on current evidence'; r.text = 'Consistent, timed, pass-level results with strong scenario/application accuracy and broad Learning Objective coverage. No simulation can guarantee the live exam result.'; }
+    return r;
   };
   IC.chapterStats = certId => {
     const st = {};
