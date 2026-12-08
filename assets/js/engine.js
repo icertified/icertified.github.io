@@ -16,7 +16,9 @@
     const reg = IC.regEntry(id); if (!reg) return Promise.reject(new Error('Unknown certification ' + id));
     if (window.ICERT && window.ICERT[id] && window.ICERT[id].__ready) return Promise.resolve(window.ICERT[id]);
     if (loading[id]) return loading[id];
-    loading[id] = reg.files.reduce((p, f) => p.then(() => loadScript(`certs/${reg.folder}/${f}`)), Promise.resolve()).then(() => {
+    // All of a certification's files are requested at once. Script elements added with async=false download in parallel but still run in
+    // list order, so cert.js, banks and study files initialise exactly as before (the old one-file-at-a-time chain took about 9 s on a cold, slower network).
+    loading[id] = Promise.all(reg.files.map(f => loadScript(`certs/${reg.folder}/${f}`))).then(() => {
       const cert = window.ICERT[id]; cert.reg = reg;
       cert.questions = (window.ICQ && window.ICQ[id]) || [];
       cert.qmap = {}; cert.questions.forEach(q => { cert.qmap[q.id] = q; });

@@ -110,7 +110,10 @@
     document.addEventListener('keydown', keyHandler);
     if (at.limit) {
       if (remaining() <= 0) return finish(true);
-      timerId = setInterval(() => { const r = remaining(); const tx = IC.$('#exTimerTx'); if (tx) tx.textContent = IC.fmtTime(r); const tm = IC.$('#exTimer'); if (tm) tm.classList.toggle('low', r <= 300); [600, 300, 60].forEach(m => { if (r <= m && !ann[m] && r > 0 && at.limit > m) { ann[m] = 1; IC.announce(Math.round(m / 60) + (m === 60 ? ' minute' : ' minutes') + ' remaining.'); } }); if (r <= 0) { IC.toast('Time is up – submitting your answers.', 'warning'); finish(true); } }, 1000);
+      // Milestones that never apply (limit shorter than the milestone) are marked done; on a resume (more than 5 s already used) say once how much time is really left
+      [600, 300, 60].forEach(m => { if (at.limit <= m) ann[m] = 1; });
+      if ((Date.now() - at.started) / 1000 > 5) { const cue = IC.timeCue(remaining(), ann); if (cue) setTimeout(() => IC.announce(cue), 400); }
+      timerId = setInterval(() => { const r = remaining(); const tx = IC.$('#exTimerTx'); if (tx) tx.textContent = IC.fmtTime(r); const tm = IC.$('#exTimer'); if (tm) tm.classList.toggle('low', r <= 300); const cue = IC.timeCue(r, ann); if (cue) IC.announce(cue); if (r <= 0) { IC.announce('Time is up. Submitting your answers.'); IC.toast('Time is up – submitting your answers.', 'warning'); finish(true); } }, 1000);
     }
     render();
   };

@@ -105,3 +105,21 @@ a:focus-visible, button:focus-visible, [role="radio"]:focus-visible, [role="chec
 body.focus-mode .ic-sidebar { visibility: hidden; }
 .explain:focus, .qtext:focus, #view:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+
+/* B4: comfortable touch targets (about 44 px) on phones and touch devices. Desktop with a mouse is unchanged. */
+@media (max-width: 767.98px), (pointer: coarse) {
+  .ic-iconbtn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+  .ic-topbrand { min-height: 44px; }
+  .btn, .btn-sm { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+  .btn-close { min-width: 44px; min-height: 44px; background-position: center; }
+  .filter-chips button { min-height: 44px; padding: 8px 16px; }
+  .filter-chips { gap: 8px !important; }
+  .navgrid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+  .navgrid button { height: 44px; }
+  .ic-alt, .ic-sidebar a, .ic-sidebar button { min-height: 44px; }
+  .ic-sidebar a, .ic-sidebar button { display: flex; align-items: center; }
+  .ic-footer a, footer a { display: inline-block; padding: 14px 0; }
+  .form-check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-left: 0; }
+  .form-check .form-check-input { float: none; margin: 0; flex: none; }
+  .form-check-label { padding: 10px 0; flex: 1; }
+}

@@ -76,6 +76,17 @@
     host.appendChild(el); const t = new bootstrap.Toast(el, { delay: 3500 }); t.show(); el.addEventListener('hidden.bs.toast', () => el.remove());
   };
   IC.today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  // Spoken time-left cue. done = milestones already announced (mutated). Several milestones crossed at once (e.g. resuming with 75 s left)
+  // give ONE accurate message about the real time left, never a stale "5 minutes remaining". Returns null when nothing should be said.
+  IC.timeCue = (r, done) => {
+    const ms = [600, 300, 60].filter(m => r <= m && !done[m]); ms.forEach(m => { done[m] = 1; });
+    if (!ms.length || r <= 0) return null;
+    const low = Math.min.apply(null, ms);
+    if (ms.length === 1 && r > low - 4) return (low / 60) + (low === 60 ? ' minute' : ' minutes') + ' remaining.';
+    const t = Math.ceil(r), m = Math.floor(t / 60), s = t % 60;
+    const parts = []; if (m) parts.push(m + (m === 1 ? ' minute' : ' minutes')); if (s && (m < 5)) parts.push(s + (s === 1 ? ' second' : ' seconds'));
+    return parts.join(' ') + ' remaining.';
+  };
   IC.announce = msg => { const el = IC.$('#srLive'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); };
   IC.modal = (html, opts) => {
     opts = opts || {};
