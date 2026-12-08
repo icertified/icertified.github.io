@@ -47,3 +47,5 @@ window.ICREGISTRY = [
     files: ['cert.js', 'study.js', 'detail-ch1.js', 'detail-ch2.js', 'detail-ch3.js', 'detail-ch4.js', 'detail-ch5.js', 'q-ch1.js', 'q-ch2.js', 'q-ch3.js', 'q-ch4.js', 'q-ch5.js', 'q-extra.js', 'q-sim-ch1.js', 'q-sim-ch2a.js', 'q-sim-ch2b.js', 'q-sim-ch3.js', 'q-sim-ch4.js', 'q-sim-ch5.js', 'sim-mocks.js']
   }
 ];
+
+// deploy marker: republish of the 20261210 build (comment only, no behaviour change)
