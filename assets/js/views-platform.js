@@ -146,6 +146,7 @@
       </div><div class="col-lg-4 d-flex justify-content-lg-end">${countTile}</div></div></section>
       ${res ? `<a class="ic-resume mb-4" href="#" data-go="${esc(res.h)}"><span class="ico">${icon('play', 20)}</span><span class="tx"><small>Continue where you left off</small><b>${esc(res.label)}</b>${res.exam ? `<small>${esc(res.sub)}</small>` : ''}</span>${icon('arrowR', 18)}</a>` : ''}
       ${IC.readinessHtml ? IC.readinessHtml(cert) : ''}
+      ${IC.planHtml ? IC.planHtml(cert) : ''}
       <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico">${icon('book', 22)}</div><div><b>${spPct}%</b><span>Study progress (${sp.done}/${sp.total})</span></div></div></div>
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('list', 22)}</div><div><b>${at.length}</b><span>Tests completed</span></div></div></div>
@@ -163,6 +164,7 @@
         <div class="col-lg-5"><div class="ic-card pad h-100"><h5>Exam at a glance</h5><div class="kv mt-3"><div><b>${ex.questions}</b><span>questions</span></div><div><b>${ex.minutes} min</b><span>(+${ex.extraPercent}% non-native)</span></div><div><b>${ex.totalPoints}</b><span>points</span></div><div><b>${IC.passMark(cert, ex.totalPoints)}</b><span>to pass (${ex.passPercent}%)</span></div></div>
           <p class="small text-muted mt-3 mb-0">Prerequisite: ${esc(cert.prerequisite)}. ${k3pts > 1 ? `K3 questions are worth ${k3pts} points; K1 and K2 are worth 1.` : 'Every question is worth 1 point.'}</p></div></div>
       </div>${certifyBlock(cert, true)}`);
+    if (IC.bindInsights) IC.bindInsights(IC.$('#view'), cert);
     const hg = IC.$('#heroGo'); if (hg) { const hn = IC.$('#heroName'); const go = () => { const v = hn.value.trim(); if (!v) { hn.focus(); hn.style.outline = '3px solid #fecaca'; return; } IC.store.set('name', v); IC.renderChrome(); IC.v.overview(cert); }; hg.onclick = go; hn.onkeydown = e => { if (e.key === 'Enter') go(); }; }
   };
 

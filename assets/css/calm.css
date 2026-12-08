@@ -123,3 +123,15 @@ body.focus-mode .ic-sidebar { visibility: hidden; }
   .form-check .form-check-input { float: none; margin: 0; flex: none; }
   .form-check-label { padding: 10px 0; flex: 1; }
 }
+
+/* B7 insights */
+#planCard .form-select-sm { min-width: 5rem; padding-right: 2rem; }
+.ins-spark { display: block; width: 100%; max-width: 220px; height: 40px; margin: 6px 0; }
+.ins-trend { border: 1px solid var(--ic-border); border-radius: 12px; padding: 12px; height: 100%; }
+.ins-ch { border-bottom: 1px solid var(--ic-border); }
+.ins-ch summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.ins-ch summary:focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }
+[data-bs-theme="dark"] .ins-ch summary:focus-visible { outline-color: #fbbf24; }
+@media (max-width: 767.98px), (pointer: coarse) { #planCard .form-select-sm { min-height: 44px; } #planCard .btn, .ins-chs summary { min-height: 44px; } }
+.ins-k .lbl { width: 44px; }
+.ins-k .val { min-width: 0; }

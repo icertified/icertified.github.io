@@ -181,7 +181,7 @@
       cert: cert.id, specId: spec.id, title: spec.title, kind: spec.kind, ch: spec.ch || null,
       name: o.name, mode: o.mode, extra: !!o.extra, started: Date.now(), sim: !!spec.sim && o.mode === 'exam', fresh,
       limit: exam ? Math.round((isGen(spec) ? genMinutes(cert, qs.length) : spec.minutes) * 60 * (o.extra ? 1.25 : 1)) : 0,
-      questions, answers: {}, flags: {}, unsure: {}, checked: {}, cur: 0, finished: false
+      questions, answers: {}, flags: {}, unsure: {}, checked: {}, cur: 0, finished: false, qtv: 1, qt: {}
     };
   };
   IC.isCorrect = (q, ans) => { if (!ans || !ans.length) return false; const a = ans.slice().sort().join(','), c = q.ans.slice().sort().join(','); return a === c; };
