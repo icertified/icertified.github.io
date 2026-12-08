@@ -14,7 +14,7 @@
   { id:'s2b-002', ch:2, lo:'GenAI-2.2.1', k:'K3', type:'single', fmt:'promptImprove', tier:2, sim:true,
     q:'A tester drafted this prompt to check test coverage for a bank’s funds-transfer feature:\n\nRole: Act as a test analyst.\nContext: A retail bank is releasing a new funds-transfer feature.\nInstruction: Check whether our test conditions cover the requirements.\nInput data: The requirements are attached.\nConstraints: Be accurate.\nOutput format: A short summary.\n\nThe LLM answers “coverage looks good”, and the tester cannot tell which requirement is covered by which condition. Which improvement BEST addresses the problem?',
     opts:[
-      'Attach the test conditions as input data and ask for a table mapping each requirement to condition IDs, flagging requirements that have none.',
+      'Attach the test conditions as input data and ask for a table mapping each requirement to condition IDs, flagging gaps.',
       'Specify the role as a senior banking test analyst and ask the LLM to apply the experience of that role to the coverage check.',
       'Add the constraint that the LLM double-checks its conclusion and states a confidence level for the overall coverage statement.',
       'Change the instruction to generate new test conditions for the funds-transfer requirements so that coverage is reached.'
@@ -34,9 +34,9 @@
   { id:'s2b-004', ch:2, lo:'GenAI-2.2.1', k:'K3', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'A tester at a tax authority asks an LLM to prioritise 40 test conditions for an online benefits-claim portal. The prompt contains the conditions and the instruction “Prioritise these test conditions by risk.” No risk information is supplied. The LLM returns a ranking that simply follows the order of the features in the requirements document.\n\nWhich action BEST improves the next attempt?',
     opts:[
-      'Add the source code of the portal so that the LLM can derive the priorities from the implementation.',
-      'Assign the LLM the role of a senior risk manager so that it applies its own judgement about severity.',
-      'Supply the likelihood and impact of failure per condition, plus regulatory and defect history, then review the ranking.',
+      'Add the source code of the portal so that the LLM can derive the priorities from the implementation and its complexity.',
+      'Assign the LLM the role of a senior risk manager so that it applies its own judgement about the severity of each failure.',
+      'Supply likelihood and impact of failure per condition, plus regulatory and defect history, then review the ranking.',
       'Supply the test cases executed in the previous release and ask the LLM to rank by their earlier execution order.'
     ], ans:[2],
     exp:'Syllabus 2.2.1 states that risk-based prioritisation needs information on the likelihood and impact of failure of each test condition, and can take regulatory aspects and defect history into account; the quality of the input drives the quality of the output, and the ranking still needs human review. Source code is not a substitute for risk ratings and does not express impact. A senior-risk-manager role changes the persona but supplies no data to base the judgement on. Ranking by earlier execution order repeats history instead of risk and would not reflect regulatory exposure or failure impact.' },
@@ -105,10 +105,10 @@
   { id:'s2b-011', ch:2, lo:'GenAI-2.2.2', k:'K3', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'A tester gives an LLM a suite of 25 test cases for a warehouse-management system, each with a risk rating and its dependencies, and asks for an execution order. In the result, TC-14 (ship pallet) is scheduled before TC-09 (create pallet), although TC-14 depends on TC-09, and two high-risk cases appear last. The explanation that comes with the ranking sounds convincing.\n\nWhat is the MOST appropriate next action?',
     opts:[
-      'Regenerate the ranking in a new conversation and keep the version with fewer dependency violations.',
-      'Accept the ranking because the coherent explanation shows that the LLM weighed risks and dependencies.',
+      'Regenerate the ranking in a new conversation and keep the version with the fewest dependency violations and risk errors.',
+      'Accept the ranking because the coherent explanation shows that the LLM weighed risks and dependencies correctly.',
       'Check the order against dependencies and risk ratings, fix the errors and continue the chain from the corrected order.',
-      'Remove the dependencies from the input so the LLM ranks by risk, then add the dependencies manually.'
+      'Remove the dependencies from the input so the LLM ranks by risk, then adjust the order for the dependencies manually.'
     ], ans:[2],
     exp:'Syllabus 2.2.2 notes that test execution scheduling and prioritisation require multi-criteria reasoning and that results must be manually verified to detect reasoning errors in the LLM output. The tester checks the order against the known dependencies and risk ratings, fixes it, and passes the verified list on in the chain. Regenerating until fewer violations appear leaves the checking undone and relies on non-deterministic output. A persuasive explanation is not evidence of correct logic. Removing the dependencies drops input the task needs and moves the hardest part of the reasoning to manual work.' },
 
@@ -116,7 +116,7 @@
     q:'A test automation engineer drafted this prompt:\n\nRole: Act as a test automation engineer.\nContext: We test the in-app purchase flow of a mobile game.\nInstruction: Write automated test scripts for the purchase flow.\nInput data: The purchase flow is described in the attached design document.\nConstraints: Make the scripts maintainable.\nOutput format: Source code.\n\nThe generated scripts use a framework the team does not use, and their steps do not match the approved test cases. Which improvement BEST addresses the problem?',
     opts:[
       'Define the role as a senior automation architect with experience in mobile game frameworks.',
-      'Supply the approved structured test cases as input data and state framework and conventions in the constraints.',
+      'Supply the approved test cases as input data and state framework and conventions in the constraints.',
       'Extend the instruction to also generate additional test cases that cover the purchase flow more broadly.',
       'Ask the LLM to choose the most suitable framework and to explain its choice in the output.'
     ], ans:[1],
@@ -217,10 +217,10 @@
   { id:'s2b-022', ch:2, lo:'GenAI-2.2.4', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
     q:'At the end of each iteration, a test manager exports execution results from two tools that use different status names ("Blocked" in one, "On hold" in the other). The manager wants the LLM to reconcile the two exports, compute progress and defect-trend metrics, detect deviations from the plan and propose control actions. In the last iteration a single prompt produced a report whose executed-test total was too high, and a deviation action was planned on that figure. The manager can check totals against the tool exports in a few minutes.\n\nWhich approach is MOST appropriate this time?',
     opts:[
-      'Run separate prompts for reconciliation, metrics, deviations and actions, and check the reconciled totals before the metrics prompt.',
-      'Use one prompt with both exports and last iteration\'s report as an example of the expected output.',
-      'Ask the LLM to write a reporting prompt once and reuse it each iteration without further checks.',
-      'Use one prompt with a role, the metric formulas and a request to show its calculations for each figure.'
+      'Run separate prompts for reconciliation, metrics, deviations and actions, checking totals before metrics.',
+      'Use one prompt with both exports and last iteration\'s report as an example of the expected content and layout.',
+      'Ask the LLM to write one reporting prompt in the first iteration and reuse it each iteration without further checks.',
+      'Use one prompt with a role, the metric formulas and a request to show its calculations for each reported figure.'
     ], ans:[0],
     exp:'Syllabus 2.2.5 recommends prompt chaining for complex tasks needing precision, with each result verified before the next step. The stages depend on each other and the earlier wrong total fed the action, so the reconciled figures should be checked before metrics and actions are produced. A previous report as an example shows the layout, not whether the new totals are right. A generated prompt reused without checks repeats the earlier failure. A single prompt that shows its calculations still delivers actions in the same response, so a wrong reconciliation has already shaped them when the manager sees it.' },
 
@@ -248,10 +248,10 @@
   { id:'s2b-025', ch:2, lo:'GenAI-2.2.5', k:'K3', type:'single', fmt:'promptCompare', tier:3, sim:true, noShuffle:true,
     q:'A tester must detect anomalies in test logs from a new IoT sensor product line. The task is new to the team, no labelled examples exist, and the tester does not know how to formulate the prompt. The tester wants to co-create the prompt with the LLM.\n\nWhich of the following prompts is BEST suited?',
     opts:[
-      'Role: Act as a test analyst.<br>Context: Test logs of a new sensor product line must be checked.<br>Instruction: Detect anomalies in the logs of the sensor tests of the new product line.<br>Input data: [sensor test logs]<br>Constraints: Report genuine anomalies, not noise, and cite the log line.<br>Output format: Table of anomalies with log line and description.',
-      'Role: Act as a prompt engineer for software testing.<br>Context: Anomaly detection in logs of a new IoT sensor line; the team has no earlier approach.<br>Instruction: Create a prompt for detecting anomalies in such logs; ask me clarifying questions where needed.<br>Input data: [objective description and a log excerpt]<br>Constraints: Use the six-part prompt structure.<br>Output format: Prompt text and a list of assumptions.',
-      'Role: Act as a prompt engineer for software testing.<br>Context: Test logs of a new IoT sensor line must be checked for anomalies.<br>Instruction: Create a good prompt for log analysis in test projects.<br>Input data: None.<br>Constraints: Keep the prompt short and use plain language.<br>Output format: Prompt text with a short explanation.',
-      'Role: Act as a test analyst.<br>Context: Test logs of a new sensor product line must be checked.<br>Instruction: Detect anomalies in the logs, following the pattern of the examples.<br>Input data: [three labelled logs from another product] and [sensor test logs]<br>Constraints: Use the same labels as the examples and cite the log line.<br>Output format: Table of anomalies with log line and label.'
+      'Role: Act as a test analyst.<br>Context: Test logs of a new sensor product line, for which the team has no earlier approach, must be checked.<br>Instruction: Detect anomalies in the logs of the sensor tests of the new product line.<br>Input data: [sensor test logs]<br>Constraints: Report genuine anomalies, not noise, and cite the log line and its timestamp.<br>Output format: Table of anomalies with log line, severity and description.',
+      'Role: Act as a prompt engineer for software testing.<br>Context: Anomaly detection in logs of a new IoT sensor line; no earlier approach exists.<br>Instruction: Create a prompt to detect anomalies in such logs; ask clarifying questions where needed.<br>Input data: [objective description and a log excerpt]<br>Constraints: Use the six-part prompt structure.<br>Output format: Prompt text and listed assumptions.',
+      'Role: Act as a prompt engineer for software testing.<br>Context: Test logs of a new IoT sensor line must be checked for anomalies, and the team has no earlier approach.<br>Instruction: Create a good, reusable prompt for log analysis in test projects.<br>Input data: None, to keep the prompt general.<br>Constraints: Keep the prompt short and use plain language.<br>Output format: Prompt text with a short explanation.',
+      'Role: Act as a test analyst.<br>Context: Test logs of a new sensor product line must be checked.<br>Instruction: Detect anomalies in the logs, following the pattern of the examples.<br>Input data: [three labelled logs from another product] and [sensor test logs]<br>Constraints: Use the same labels as the examples, cite the log line and add a short comment.<br>Output format: Table of anomalies with log line and label.'
     ], ans:[1],
     exp:'Syllabus 2.1.2 and 2.2.5 describe meta prompting: a general description of the objective and task guides the LLM to create the prompt, which the tester evaluates and refines in an iterative, paired way. The correct prompt states the objective, supplies a log excerpt, invites clarifying questions and asks for the prompt plus its assumptions. The first prompt asks directly for the analysis, leaving the tester’s uncertainty about the prompt untouched. The third asks for a prompt but gives no objective details or input, so the result is generic. The last uses few-shot prompting with examples from another product, which do not represent the new logs and do not exist for this one.' },
 
@@ -259,8 +259,8 @@
     q:'A tester drafted this prompt:\n\nRole: Act as a test analyst.\nContext: We test the tariff-calculation function of a smart-meter billing system.\nInstruction: Write test cases for the user story.\nInput data: [user story]\nConstraints: Follow our team’s test case style.\nOutput format: Our standard test case format.\n\nEach run produces test cases with a different layout and wording; the team’s style is not reproduced. Which improvement BEST addresses the problem?',
     opts:[
       'Split the task into three prompts (conditions, cases, coverage check) and verify each result.',
-      'Ask the LLM to write the prompt for this task itself and use its version in the next run.',
-      'Extend the role to a test analyst with long experience in energy billing systems.',
+      'Ask the LLM to write the prompt for this task itself, then evaluate and refine it over a few iterations.',
+      'Extend the role to a senior test analyst with long experience in energy billing and smart-meter systems.',
       'Add two approved test cases for similar stories as examples and ask the LLM to follow their structure.'
     ], ans:[3],
     exp:'Syllabus 2.2.5 recommends few-shot prompting for tasks with a specific, repeated output pattern: examples show the layout and wording that “our style” cannot convey, because the LLM does not know it. Splitting into verified steps (prompt chaining) improves precision of complex tasks but does not tell the model what the team format looks like. Meta prompting produces a better-worded prompt, yet the style information is still missing. A longer role description adds domain flavour, not the format. Only the examples make the pattern explicit.' },
@@ -298,10 +298,10 @@
   { id:'s2b-030', ch:2, lo:'GenAI-2.2.5', k:'K3', type:'single', fmt:'technique', tier:2, sim:true,
     q:'A tester must convert 300 free-text incident tickets from a public-transport operator into JSON records for a defect dashboard that rejects any record whose field names or severity values differ from its fixed structure. Tickets use mixed wording for severity ("urgent", "sev 2", "minor-ish"). A first attempt described the structure in words in the prompt; the output mixed "Severity" and "severity" and invented severity values. Five tickets have already been converted correctly by hand, including the severity mapping.\n\nWhich approach is MOST appropriate?',
     opts:[
-      'Put the five converted tickets in the prompt as input-output pairs and check output batches against the dashboard structure.',
+      'Put the five converted tickets in the prompt as input-output pairs and check output batches against the structure.',
       'Repeat the prompt with a stricter word description of the structure and a lower temperature.',
       'Process each ticket with its own prompt and a manual review of the result before the next ticket.',
-      'Have the LLM propose a JSON structure from sample tickets and then convert the 300 tickets with it.'
+      'Have the LLM propose its own JSON structure from sample tickets and then convert the 300 tickets using that structure.'
     ], ans:[0],
     exp:'Syllabus 2.2.5 recommends few-shot prompting for repetitive tasks with a specific or constrained output format. The five converted tickets show exact field names and how mixed severity wording maps to allowed values, which the word description failed to convey. A stricter description with lower temperature repeats the approach that already failed. A prompt and manual review per ticket suits complex tasks needing stepwise verification and would be heavy for 300 uniform conversions. A structure proposed by the LLM would conflict with the dashboard, whose structure is already fixed.' }
 );

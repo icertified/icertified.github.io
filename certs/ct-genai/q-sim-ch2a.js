@@ -57,7 +57,7 @@
 
   { id:'s2a-010', ch:2, lo:'GenAI-2.1.2', k:'K2', type:'multi', fmt:'twoOf', tier:2, sim:true,
     q:'Which TWO of the following statements describe characteristics of prompt chaining? Select TWO.',
-    opts:['The LLM produces and refines its own prompts in an iterative cycle.', 'The result of each step is checked, manually or automatically, before the next step.', 'Several examples of the desired output are placed in a single prompt.', 'It is suited to simple tasks that cannot be divided into subtasks.', 'It is particularly useful for complicated tasks that require decomposition into subtasks.'], ans:[1,4],
+    opts:['The LLM produces and refines its own prompts in an iterative cycle.', 'Each step’s result is checked, manually or automatically, before the next step.', 'Several examples of the desired output are placed in a single prompt to guide the model.', 'It is mainly suited to simple one-step tasks that cannot be divided into subtasks.', 'It is useful for complicated tasks that require decomposition into subtasks.'], ans:[1,4],
     exp:'Prompt chaining breaks a task into a series of prompts, checks and refines each intermediate result before proceeding, and is particularly useful for complicated tasks that need decomposition (Syllabus 2.1.2). Having the LLM produce and refine its own prompts describes meta prompting. Placing several examples in one prompt describes few-shot prompting. Chaining is not meant for simple tasks that cannot be divided; its value comes from decomposition.' },
 
   { id:'s2a-011', ch:2, lo:'GenAI-2.1.3', k:'K2', type:'single', fmt:'best', tier:1, sim:true,
@@ -92,7 +92,7 @@
 
   { id:'s2a-016', ch:2, lo:'GenAI-2.3.1', k:'K2', type:'single', fmt:'scenario', tier:1, sim:true,
     q:'An LLM generated 40 automated test scripts for a web shop. When the team ran them in the test environment without any manual change, 34 of them executed without syntax errors or output format problems.<br>Which metric does the figure 34 out of 40 represent?',
-    opts:['Precision', 'Execution success rate', 'Time efficiency', 'Recall'], ans:[1],
+    opts:['Precision of the scripts', 'Execution success rate', 'Time efficiency of generation', 'Recall of relevant scripts'], ans:[1],
     exp:'Execution success rate is the proportion of generated test artefacts that can be executed successfully as is in the test environment, for example scripts that run without syntax or format errors (Syllabus 2.3.1). Precision measures correctness with respect to a specific objective, such as identifying anomalies. Time efficiency compares generation time against manual effort. Recall measures the ability to identify all relevant instances, such as all equivalence partitions.' },
 
   { id:'s2a-017', ch:2, lo:'GenAI-2.3.1', k:'K2', type:'single', fmt:'scenario', tier:3, sim:true,
@@ -112,7 +112,7 @@
 
   { id:'s2a-019', ch:2, lo:'GenAI-2.3.1', k:'K2', type:'multi', fmt:'twoOf', tier:2, sim:true,
     q:'Which TWO of the following pairs of a metric and its example are CORRECT for evaluating GenAI results on test tasks? Select TWO.',
-    opts:['Relevance and contextual fit: how consistent the generated test cases are with the test basis and domain-specific requirements', 'Recall: how many of the generated scripts can be executed as is in the test environment', 'Accuracy: how quickly the tool produces test cases compared with manual creation', 'Time efficiency: the time the AI needs to generate test cases compared with a human creating equivalent tests', 'Precision: how widely the generated test cases cover different user behaviors'], ans:[0,3],
+    opts:['Relevance and contextual fit: how consistent the generated test cases are with the test basis', 'Recall: how many of the generated scripts can be executed as is in the test environment without manual changes', 'Accuracy: how quickly the tool produces test cases compared with manual creation', 'Time efficiency: the time the AI needs to generate test cases compared with a human', 'Precision: how widely the generated test cases cover different user behaviors and edge cases in the domain'], ans:[0,3],
     exp:'Relevance and contextual fit is about consistency with the test basis and domain requirements, and Time efficiency compares AI generation time with manual creation time (Syllabus 2.3.1). Executing scripts as is describes execution success rate, not recall. Speed relative to manual work describes time efficiency, not accuracy, which concerns overall correctness against a standard. Covering varied user behaviors describes diversity, not precision.' },
 
   { id:'s2a-020', ch:2, lo:'GenAI-2.3.2', k:'K2', type:'single', fmt:'match', tier:2, sim:true, noShuffle:true,
@@ -132,7 +132,7 @@
 
   { id:'s2a-023', ch:2, lo:'GenAI-2.3.2', k:'K2', type:'single', fmt:'best', tier:2, sim:true,
     q:'Which of the following statements about adjusting prompt length and specificity is MOST consistent with the syllabus?',
-    opts:['Adding context can improve the response in some cases, while shorter prompts may generalize better in others', 'Adding context improves the response, so a longer prompt is the safer choice for test tasks', 'Shorter prompts perform better because the LLM disregards details given after the first few sentences', 'Length and detail should stay fixed once the first prompt works, so later results remain comparable'], ans:[0],
+    opts:['Adding context can improve the response in some cases, while shorter prompts may generalize better', 'Adding context improves the response, so a longer prompt is the safer choice for test tasks', 'Shorter prompts perform better because the LLM disregards details given after the first few sentences', 'Length and detail should stay fixed once the first prompt works, so later results stay comparable'], ans:[0],
     exp:'The syllabus advises experimenting with different lengths and levels of detail: sometimes more context improves the answer, in other cases a shorter prompt yields better generalization (Syllabus 2.3.2). Stating that longer is always the safer choice ignores the second case. Claiming the LLM disregards later details is not supported. Freezing the prompt after the first success contradicts the iterative improvement that the techniques aim for.' },
 
   { id:'s2a-024', ch:2, lo:'GenAI-2.3.2', k:'K2', type:'single', fmt:'incorrect', tier:3, sim:true,

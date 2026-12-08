@@ -16,7 +16,7 @@
       'Using unapproved AI tools can lead to non-compliance with industry standards and regulations.',
       'Tools with unclear licensing agreements can expose users to intellectual property disputes.',
       'Personal AI tools used by testers may lack robust security, which can lead to data breaches.',
-      'Personal AI tools may lack robust security, which exposes users to intellectual property disputes.'],
+      'Weak security of personal AI tools exposes users to intellectual property disputes.'],
     ans:[3],
     exp:'The last statement is incorrect because it attaches the wrong consequence: weak security of personal AI tools leads to data breaches, whereas intellectual property disputes arise from unclear licensing agreements, especially when copyrighted data is processed without authorization (Syllabus 5.1.1). The other statements restate the syllabus: unapproved tools can cause non-compliance with standards and regulations, unclear licensing creates intellectual property exposure, and weak security can cause data breaches.' },
 
@@ -74,10 +74,10 @@
   { id:'s5-008', ch:5, lo:'GenAI-5.2.2', k:'K1', type:'single', fmt:'single', tier:1, sim:true,
     q:'In the context of building Generative AI skills, what is a prompt pattern?',
     opts:[
-      'A fixed sequence of prompts in which each output becomes the input of the next prompt',
+      'A fixed sequence of prompts in which each output becomes the input of the next prompt step',
       'A set of worked examples inside a prompt that shows the LLM the expected output',
-      'A reusable template for crafting effective prompts that guides GenAI toward consistent outputs',
-      'A stored system prompt that defines the behavior of the LLM for the entire conversation'],
+      'A reusable template for crafting prompts that guides GenAI toward consistent outputs',
+      'A stored system prompt that defines the behavior and tone of the LLM for the entire conversation'],
     ans:[2],
     exp:'Syllabus 5.2.2 defines a prompt pattern as a reusable template for crafting effective prompts to guide GenAI toward consistent and reliable outputs; communities of practice share prompt pattern libraries. The distractors describe neighbouring concepts: prompt chaining (output feeds the next prompt), few-shot prompting (examples in the prompt) and a system prompt (conversation-wide behavior framework).' },
 
@@ -195,21 +195,21 @@
   { id:'s5-020', ch:5, lo:'GenAI-5.1.3', k:'K2', type:'multi', fmt:'twoOf', tier:3, sim:true,
     q:'Which TWO of the following are key criteria for selecting LLMs/SLMs for software test tasks that are named in Syllabus 5.1.3?<br><br>Select TWO options.',
     opts:[
-      'Recurring cost, including licensing fees and operational expenses',
-      'Number of parameters, as an indicator of the quality of the model',
-      'Response latency of the model measured under peak load',
+      'Recurring cost, covering licensing and operational expenses',
+      'Number of parameters, as an indicator of the quality of the model on test tasks',
+      'Response latency of the model measured under peak load conditions',
       'Community and support, including active forums and detailed documentation',
-      'Market share of the vendor that provides the model'],
+      'Market share and reputation of the vendor that provides the model'],
     ans:[0,3],
     exp:'Syllabus 5.1.3 names four key selection criteria: model performance on the targeted test tasks, fine-tuning potential, recurring cost (licensing and operational expenses) and community and support (active community and detailed documentation). The recurring cost and community and support options are two of these. Number of parameters, response latency and vendor market share are reasonable-sounding factors, but they are not among the criteria the syllabus lists; model performance on the organization’s own benchmarks is the named way to judge quality and speed.' },
 
   { id:'s5-021', ch:5, lo:'GenAI-5.2.1', k:'K2', type:'single', fmt:'best', tier:3, sim:true,
     q:'A tester pastes production defect reports, including customer names and e-mail addresses, into a public chatbot to ask for a trend analysis. Which knowledge or skill area was MOST clearly lacking?',
     opts:[
-      'Prompt refinement techniques that improve the quality of the generated analysis',
+      'Prompt refinement techniques that improve the quality of the generated trend analysis',
       'Data sanitization and privacy-preserving prompt engineering before sharing testware with an LLM',
-      'Assessing the capabilities of different LLMs for defect report analysis tasks',
-      'Evaluation methods for checking the AI-generated analysis against the source defect data'],
+      'Assessing the capabilities of different LLMs for defect report analysis tasks before use',
+      'Evaluation methods for checking the accuracy of the AI-generated analysis against the source defect data'],
     ans:[1],
     exp:'Syllabus 5.2.1 requires testers to understand the data security implications of sharing testware with LLMs, to sanitize data by removing or masking sensitive, personal or confidential information, and to follow privacy-preserving prompt engineering practices. The described action exposes personal data, which is exactly that gap. Prompt refinement, assessing LLM capabilities and evaluating AI-generated testware are real competencies, but none of them would have prevented the disclosure.' },
 

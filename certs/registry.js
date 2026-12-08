@@ -12,7 +12,7 @@
  *   defaultExamDate – leave '' so every learner enters their own exam date
  *   files           – loaded lazily, in this order, when the certification is opened
  * Order in this list = order in the catalogue. */
-window.ICVER = '20261210'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
+window.ICVER = '20261211'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
 window.ICREGISTRY = [
   {
     id: 'ctfl-4',
@@ -47,5 +47,3 @@ window.ICREGISTRY = [
     files: ['cert.js', 'study.js', 'detail-ch1.js', 'detail-ch2.js', 'detail-ch3.js', 'detail-ch4.js', 'detail-ch5.js', 'q-ch1.js', 'q-ch2.js', 'q-ch3.js', 'q-ch4.js', 'q-ch5.js', 'q-extra.js', 'q-sim-ch1.js', 'q-sim-ch2a.js', 'q-sim-ch2b.js', 'q-sim-ch3.js', 'q-sim-ch4.js', 'q-sim-ch5.js', 'sim-mocks.js']
   }
 ];
-
-// deploy marker: republish of the 20261210 build (comment only, no behaviour change)

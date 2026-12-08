@@ -2,7 +2,7 @@
 (window.ICQ['ct-genai'] = window.ICQ['ct-genai'] || []).push(
   { id:'s3-001', ch:3, lo:'GenAI-3.1.1', k:'K1', type:'single', fmt:'single', tier:1, sim:true,
     q:'Which description matches a REASONING ERROR in LLM output?',
-    opts:['An output that looks factually incorrect or irrelevant to the task it was given.','A misreading of cause-and-effect or conditional logic that leads to an incorrect conclusion.','An output that favours certain types of information because of the training data.','A different output for the same prompt caused by probabilistic sampling at inference.'],
+    opts:['An output that looks plausible but is factually incorrect or irrelevant to the task it was given.','A misreading of cause-and-effect or conditional logic that leads to a wrong conclusion.','An output that favours certain types of information or perspectives because of the training data.','A different output for the same prompt, caused by probabilistic sampling at inference time.'],
     ans:[1],
     exp:'Syllabus 3.1.1 defines reasoning errors as the misinterpretation of logical structures such as cause-and-effect relationships, conditional logic or step-by-step problem solving, which leads to incorrect conclusions. The option about factually incorrect or irrelevant output describes a hallucination. The option about favouring certain information because of the training data describes a bias. The option about different outputs for the same prompt describes non-deterministic behaviour (Syllabus 3.1.4), not a defect type.' },
 
@@ -116,7 +116,7 @@
 
   { id:'s3-018', ch:3, lo:'GenAI-3.2.1', k:'K2', type:'multi', fmt:'twoOf', tier:2, sim:true,
     q:'Which TWO of the following are security risks that arise specifically when testing with GenAI, according to the syllabus?<br>Select TWO.',
-    opts:['LLM-powered test infrastructure being open to data breaches or unauthorized access.','Outputs becoming more repetitive after the temperature has been lowered.','Reasoning errors in the prioritization of test cases.','Malicious input data that misleads an LLM and compromises its accuracy or security.','Higher energy consumption when many testers use the same model.'],
+    opts:['Data breaches or unauthorized access to LLM-powered test infrastructure.','Outputs becoming more repetitive and less varied after the temperature has been lowered.','Reasoning errors in the prioritization of test cases that miss the riskiest areas.','Malicious input data that misleads an LLM and compromises accuracy or security.','Higher energy consumption and cost when many testers use the same model at the same time.'],
     ans:[0,3],
     exp:'Syllabus 3.2.1 lists as security risks that LLM-powered test infrastructure can be vulnerable to attacks such as data breaches or unauthorized access, and that attackers can introduce malicious input data to mislead LLMs and compromise accuracy or security. Repetitive output is a side effect of a low temperature (3.1.4). Reasoning errors are quality defects (3.1.1) and energy consumption is an environmental concern (3.3.1); neither is a security risk.' },
 
@@ -140,7 +140,7 @@
 
   { id:'s3-022', ch:3, lo:'GenAI-3.2.2', k:'K2', type:'single', fmt:'single', tier:1, sim:true,
     q:'During the review of an LLM-generated test harness, a tester finds a statement that opens a connection to an unfamiliar IP address. No test step requires it.<br><br>Which attack vector does this MOST likely indicate?',
-    opts:['Data poisoning','Request manipulation','Context manipulation','Malicious code generation'],
+    opts:['Data poisoning in training','Request manipulation','Context manipulation','Malicious code generation'],
     ans:[3],
     exp:'Syllabus 3.2.2 gives generation of code that opens a communication channel with a specific malicious IP as the example of malicious code generation, where an LLM is manipulated to produce backdoors during use. Data poisoning manipulates training data, request manipulation disrupts output through introduced data such as images, and context manipulation extracts confidential training data; none of these is characterized by harmful code appearing in the generated artefact.' },
 
@@ -164,7 +164,7 @@
 
   { id:'s3-026', ch:3, lo:'GenAI-3.2.3', k:'K2', type:'single', fmt:'best', tier:3, sim:true,
     q:'A test team must generate tests from highly confidential specifications. Company policy requires that the data never leaves the organization’s own infrastructure.<br><br>Which operating environment fits BEST?',
-    opts:['The LLM installed and operated in the organization’s infrastructure.','A commercial, secure offering from an LLM provider.','The LLM operated in a secure cloud environment.','A public chatbot used after anonymizing the specifications.'],
+    opts:['The LLM installed and operated in the organization’s infrastructure.','A commercial, secure offering from the LLM provider with contractual safeguards.','The LLM operated in a secure cloud with encrypted storage.','A public chatbot used after anonymizing and reviewing the specifications.'],
     ans:[0],
     exp:'Syllabus 3.2.3 lists three operating options depending on the confidentiality required: a commercial secure offering from a provider, a secure cloud, or installing the LLM in the organization’s infrastructure. Only the last keeps the data inside the organization’s own infrastructure, as the policy demands. The provider offering and the secure cloud both run outside it. A public chatbot with anonymization still sends data out and is the weakest choice for highly confidential content.' },
 
@@ -230,7 +230,7 @@
 
   { id:'s3-035', ch:3, lo:'GenAI-3.1.2', k:'K3', type:'single', fmt:'identify', tier:3, sim:true,
     q:'A tester asks an LLM for ten synthetic customer records for a web shop that launches in Japan, Brazil, Germany, India and Nigeria, with realistic names and addresses from these five markets in equal shares.<br><br>Output (extract): 1 John Miller, Oak Street, Austin; 2 Emily Carter, Maple Avenue, Denver; 3 Michael Brooks, Lake Road, Seattle; 4 Sarah Thompson, Pine Street, Boston; 5 Jason Reed, Elm Avenue, Chicago; 6 Laura Bennett, Cedar Road, Portland; 7 Daniel Foster, Main Street, Dallas; 8 Olivia Hayes, Park Avenue, Miami; 9 Ryan Collins, Hill Road, Phoenix; 10 Megan Ward, River Street, Atlanta.<br><br>Every record is well-formed and complete. Which statement BEST identifies the problem?',
-    opts:['Bias: the records reflect English-language training data and underrepresent the requested markets.','Hallucination: the records describe customers who do not exist in the five markets.','No defect: synthetic records are acceptable once they are well-formed and complete.','Reasoning error: the names and addresses contradict each other within the records.'],
+    opts:['Bias: the records reflect English-language training data and ignore the five markets.','Hallucination: the records describe customers who do not exist in the five requested markets.','No defect: synthetic records are acceptable once they are well-formed, complete and consistent.','Reasoning error: the names and the addresses contradict each other within several records.'],
     ans:[0],
     exp:'Syllabus 3.1.1 gives the example that LLMs trained mainly on English-language data may underrepresent non-English perspectives, and notes that biases can influence test data generation; 3.1.2 asks reviewers to check whether synthetic data represent the defined coverage requirements. All ten records are English-named and US-based. Synthetic customers are fictitious by design, so non-existence is not a hallucination. The records are internally consistent, and well-formedness alone does not meet the requirement.' },
 

@@ -7,7 +7,7 @@
 
   { id:'s1-002', ch:1, lo:'GenAI-1.1.1', k:'K1', type:'single', fmt:'single', tier:1, sim:true,
     q:'A team trains a model on prepared historical defect data. The team selects the input features by hand and uses the model to categorize new defects. Which type of AI is this?',
-    opts:['Classical machine learning','Symbolic AI','Deep learning','Generative AI'], ans:[0],
+    opts:['Classical machine learning','Symbolic AI with hand-written rules','Deep learning with neural networks','Generative AI for creating content'], ans:[0],
     exp:'Classical machine learning is a data-driven approach that needs data preparation, feature selection and model training, and is used for tasks such as defect categorization (Syllabus 1.1.1). Symbolic AI relies on logical rules instead of training data. Deep learning would learn the features automatically with neural networks rather than having them selected by hand. Generative AI creates new content and is not the approach described for categorizing defects.' },
 
   { id:'s1-003', ch:1, lo:'GenAI-1.1.1', k:'K1', type:'single', fmt:'single', tier:1, sim:true,
@@ -27,22 +27,22 @@
 
   { id:'s1-005', ch:1, lo:'GenAI-1.1.1', k:'K1', type:'single', fmt:'single', tier:1, sim:true,
     q:'What is the key advantage of using GenAI for software testing compared with other AI approaches?',
-    opts:['Its outputs are deterministic, so repeated prompts return the same results','It learns test-specific rules that are encoded as logical symbols in advance','Pre-trained models can be applied to test tasks without an additional training phase','Its training data is limited to the project’s own requirements and test assets'], ans:[2],
+    opts:['Its outputs are deterministic, so the same prompt returns the same results each time','It learns test-specific rules that are encoded as logical symbols before deployment','Pre-trained models can be applied to test tasks without an additional training phase','Its training data is limited to the project’s own requirements, test cases and assets'], ans:[2],
     exp:'The syllabus names the key advantage as the use of pre-trained models that can be applied directly to test tasks without an additional training phase, although this brings risks (Syllabus 1.1.1). Deterministic output is wrong because LLMs are non-deterministic. Encoding rules as symbols describes symbolic AI. Training data for LLMs is very large and general, not limited to project assets.' },
 
   { id:'s1-006', ch:1, lo:'GenAI-1.1.1', k:'K1', type:'multi', fmt:'twoOf', tier:2, sim:true,
     q:'Which TWO statements about types of AI are correct?<br>Select TWO.',
-    opts:['Symbolic AI learns its rules automatically from very large datasets.','Classical machine learning is data-driven and can be used to predict software problems.','Deep learning requires users to define every feature before training starts.','Generative AI is a rule-based approach that mimics human decision-making.','Generative AI learns patterns from training data to create new content such as code.'], ans:[1,4],
+    opts:['Symbolic AI learns its rules automatically from very large datasets of past tests.','Classical machine learning is data-driven and can predict software problems.','Deep learning requires users to define features manually before training starts.','Generative AI is a rule-based approach that mimics human decision-making.','Generative AI mimics training-data patterns to create new content such as code.'], ans:[1,4],
     exp:'Classical machine learning is a data-driven approach that can predict software problems, and generative AI learns and mimics patterns from its training data to create new content such as code (Syllabus 1.1.1). Symbolic AI is rule-based rather than learned from data. Deep learning learns features automatically instead of needing them defined manually. Describing generative AI as rule-based confuses it with symbolic AI.' },
 
   { id:'s1-007', ch:1, lo:'GenAI-1.1.2', k:'K2', type:'single', fmt:'best', tier:1, sim:true,
     q:'Which statement BEST distinguishes tokenization from embeddings in an LLM?',
-    opts:['Embeddings break text into smaller units, while tokenization maps each unit to a vector','Embeddings are created during model training, while tokenization happens during inference','Embeddings generate the final response, while tokenization checks it for plausibility','Tokenization breaks text into units, while embeddings represent each unit as a vector of relationships'], ans:[3],
+    opts:['Embeddings break text into smaller units, while tokenization maps each unit to a vector','Embeddings are created during model training, while tokenization happens during inference','Embeddings generate the response, while tokenization checks it for plausibility','Tokenization breaks text into units, while embeddings represent each unit as a vector'], ans:[3],
     exp:'Tokenization splits text into tokens (characters, sub-words or words), and embeddings are numerical vectors for those tokens that encode semantic, syntactic and contextual relationships (Syllabus 1.1.2). The first option swaps the two roles. Both steps are needed when the model processes input, so assigning them to training versus inference is wrong. The model generates the response by predicting tokens; neither concept checks plausibility.' },
 
   { id:'s1-008', ch:1, lo:'GenAI-1.1.2', k:'K2', type:'single', fmt:'best', tier:2, sim:true,
     q:'A tester sends the same prompt to the same LLM twice and receives two different sets of test cases. Which explanation is BEST?',
-    opts:['The inference is probabilistic, and hyperparameter settings can vary the output for identical input','The context window was exceeded, so part of the first prompt was lost between the two runs','The tokenizer converted the identical prompt into different tokens on each of the two runs','The model was retrained between the two runs on the tester’s earlier prompt and output'], ans:[0],
+    opts:['Inference is probabilistic, and hyperparameters can vary output for identical input','The context window was exceeded, so part of the first prompt was lost between the two runs','The tokenizer converted the identical prompt into different tokens on each of the two runs','The model was retrained between the two runs on the tester’s earlier prompt and its output'], ans:[0],
     exp:'LLMs are non-deterministic mainly because of the probabilistic nature of inference and hyperparameter settings, so identical input can produce different output (Syllabus 1.1.2). A context window overflow would affect long inputs, not two identical short prompts. Tokenization of identical text is consistent. Models are not retrained from a user’s prompts between runs.' },
 
   { id:'s1-009', ch:1, lo:'GenAI-1.1.2', k:'K2', type:'single', fmt:'best', tier:3, sim:true,
@@ -53,9 +53,9 @@
   { id:'s1-010', ch:1, lo:'GenAI-1.1.2', k:'K2', type:'single', fmt:'incorrect', tier:2, sim:true,
     q:'Which statement about how LLMs work is INCORRECT?',
     opts:[
-      'LLMs use the transformer architecture, which learns how tokens relate to each other.',
-      'During inference an LLM predicts the next token from the relationships it has learned.',
-      'The transformer generates plausible text based on the prompt alone, independent of its training data.',
+      'LLMs use the transformer architecture, which learns how tokens relate to each other in context.',
+      'During inference an LLM predicts the next token from the relationships it has learned in training.',
+      'The transformer generates plausible text from the prompt alone, independent of training data.',
       'Small language models are compact models with fewer parameters than large language models.'],
     ans:[2],
     exp:'The transformer generates statistically plausible text based on both the training data and the prompt, and plausible is not necessarily correct (Syllabus 1.1.2); the statement that drops the training data is therefore incorrect. The other statements are accurate: transformers learn token relationships, inference predicts the next token from those learned relationships, and SLMs are compact models with fewer parameters than LLMs.' },
@@ -88,7 +88,7 @@
 
   { id:'s1-015', ch:1, lo:'GenAI-1.1.3', k:'K2', type:'single', fmt:'scenario', tier:2, sim:true,
     q:'A tester wants a single pass that turns 40 user stories into test cases, each in the team’s fixed layout of ID, steps and expected result. The task needs no complex inference. Which LLM category is MOST appropriate?',
-    opts:['A reasoning LLM, because chain-of-thought is required for the template fields','A foundation LLM, because broad pretraining makes it follow layouts well','An instruction-tuned LLM, because it is tuned to follow instructions and adhere to tasks','A small language model, because fewer parameters give better layout adherence'], ans:[2],
+    opts:['A reasoning LLM, because multi-step chain-of-thought is required for the template fields','A foundation LLM, because its broad pretraining makes it follow layouts reliably','An instruction-tuned LLM, because it is tuned to follow instructions closely','A small language model, because fewer parameters give stricter layout adherence'], ans:[2],
     exp:'Instruction-tuned LLMs are fine-tuned on prompt and response pairs to optimize task adherence and instruction following, so they fit straightforward, well-specified generation tasks (Syllabus 1.1.3). The selection depends on the reasoning demands of the task, which here are low, so a reasoning LLM is not needed. Foundation models typically need further adaptation, and fewer parameters do not give stricter adherence to a layout.' },
 
   { id:'s1-016', ch:1, lo:'GenAI-1.1.3', k:'K2', type:'single', fmt:'single', tier:1, sim:true,
@@ -113,7 +113,7 @@
 
   { id:'s1-020', ch:1, lo:'GenAI-1.1.4', k:'K2', type:'single', fmt:'technique', tier:3, sim:true,
     q:'A defect report states that the “Pay” button is covered by the page footer on small screens. The tester has a screenshot of that page and gives a multimodal LLM both the report text and the screenshot. Which instruction BEST makes use of the multimodal capability?',
-    opts:['Check whether the screenshot shows the Pay button as the report describes and list any differences.','Summarize the report in two sentences and propose a severity and priority for the defect.','Extract the details from the report text and convert them into a row of a defect log.','Generate boundary values for the payment amount field that is mentioned in the report.'], ans:[0],
+    opts:['Check whether the screenshot shows the Pay button as described and list any differences.','Summarize the report in two sentences and propose a severity and a priority for the defect.','Extract the details from the report text and convert them into a row of a defect log.','Generate boundary values for the payment amount field that is mentioned in the report.'], ans:[0],
     exp:'Vision-language capabilities allow analyzing the consistency between textual and visual input, such as a defect report and a screenshot (Syllabus 1.1.4). The correct instruction requires the model to look at the image and compare it with the text. The other three tasks (summarizing, extracting into a log row, generating boundary values) could be done from the report text alone, so they do not use the image.' },
 
   { id:'s1-021', ch:1, lo:'GenAI-1.1.4', k:'K2', type:'single', fmt:'incorrect', tier:2, sim:true,
@@ -128,17 +128,17 @@
 
   { id:'s1-022', ch:1, lo:'GenAI-1.1.4', k:'K2', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'A tester gives a multimodal LLM a GUI wireframe and a user story and asks for test cases that include the visible elements. The model returns a list of test cases. What is the MOST appropriate next step?',
-    opts:['Accept the list, since the model received both the text and the image','Re-run the prompt with just the user story and keep the longest list','Compare the number of output tokens with the input tokens to judge coverage','Check the test cases against the wireframe and story for missed or invented elements'], ans:[3],
+    opts:['Accept the list, since the model received both the story and the wireframe image','Re-run the prompt with just the user story and keep whichever list is longest','Compare the number of output tokens with the number of input tokens to judge test coverage','Check the test cases against the wireframe and story for missed or invented elements'], ans:[3],
     exp:'LLM output is statistically plausible but not necessarily correct, so the result of a multimodal prompt must be verified against the inputs (the wireframe and the story); this is the second step of the multimodal exercise, execute the prompt and verify the actual result (Syllabus 1.1.2, 1.1.4). Receiving both inputs does not make the output correct, dropping the image removes the visual cues, and token counts say nothing about coverage.' },
 
   { id:'s1-023', ch:1, lo:'GenAI-1.2.1', k:'K2', type:'single', fmt:'single', tier:2, sim:true,
     q:'Which activity is an example of LLM support for test oracle generation?',
-    opts:['Producing boundary-value inputs for an age field of a form','Suggesting a refactoring for a flaky automated test script','Proposing the expected outcome of a discount rule for each input','Classifying failed test runs by severity and priority level'], ans:[2],
+    opts:['Producing boundary-value inputs for the age field of a signup form','Suggesting a refactoring for a flaky automated UI test script','Proposing the expected outcome of a discount rule for each input','Classifying failed test runs by severity and priority per release'], ans:[2],
     exp:'Test oracle generation means helping to generate expected results, for example deriving the expected outcome of each input from the requirements (Syllabus 1.2.1). Producing boundary-value inputs is test data generation, improving a script is test automation support, and classifying failed runs by severity and priority is test result analysis.' },
 
   { id:'s1-024', ch:1, lo:'GenAI-1.2.1', k:'K2', type:'multi', fmt:'twoOf', tier:2, sim:true,
     q:'Which TWO of the following are examples of key LLM capabilities for test tasks?<br>Select TWO.',
-    opts:['Provisioning and configuring test environments on demand','Measuring statement coverage while the tests are running','Generating questions that clarify ambiguous requirements with stakeholders','Running regression suites on a build server without a test tool','Creating a test report and keeping it updated as the project evolves'], ans:[2,4],
+    opts:['Provisioning and configuring test environments for each release','Measuring statement coverage of the code while the regression tests are running','Generating questions to clarify ambiguous requirements with stakeholders','Running regression suites on a build server without a test tool','Creating and updating a test report as the project evolves'], ans:[2,4],
     exp:'LLMs can generate meaningful questions to clarify requirements and can create testware such as test reports and keep them updated (Syllabus 1.2.1). Provisioning environments, measuring coverage during execution and running suites on a build server are tasks for infrastructure or test tools, not LLM capabilities listed in the syllabus.' },
 
   { id:'s1-025', ch:1, lo:'GenAI-1.2.1', k:'K2', type:'single', fmt:'match', tier:2, sim:true, noShuffle:true,
@@ -153,7 +153,7 @@
 
   { id:'s1-027', ch:1, lo:'GenAI-1.2.2', k:'K2', type:'single', fmt:'best', tier:1, sim:true,
     q:'Which characteristic applies to LLM-powered testing applications but NOT to a typical AI chatbot?',
-    opts:['A conversational interface that is open to non-technical stakeholders','Iterative refinement of outputs through prompt chaining in a dialogue','Instant answers that help onboard new testers to testing practices','Integration of LLM capabilities through APIs into existing test frameworks'], ans:[3],
+    opts:['A conversational interface that is open to non-technical stakeholders','Iterative refinement of outputs through prompt chaining in a dialogue','Instant answers that help onboard new testers to testing practices','Integration of LLM capabilities via APIs into existing test frameworks'], ans:[3],
     exp:'LLM-powered testing applications integrate LLM capabilities via APIs to perform well-defined, often automated tasks and offer customization and scalability (Syllabus 1.2.2). A conversational interface open to non-technical stakeholders, prompt chaining for iterative refinement, and instant answers that support onboarding of new testers are all characteristics of AI chatbots, so none of those three separates the two models.' },
 
   { id:'s1-028', ch:1, lo:'GenAI-1.2.2', k:'K2', type:'single', fmt:'scenario', tier:2, sim:true,
@@ -163,15 +163,15 @@
 
   { id:'s1-029', ch:1, lo:'GenAI-1.2.2', k:'K2', type:'single', fmt:'scenario', tier:3, sim:true,
     q:'A team wants every merged pull request to trigger the creation of draft test cases and test data inside its existing automated test framework, without anyone typing prompts. Which interaction model fits BEST?',
-    opts:['An AI chatbot, because testers can refine each result with follow-up prompts','An AI chatbot, because it is accessible to non-technical stakeholders','An LLM-powered testing application, because it embeds LLM calls through APIs into existing tools','An AI chatbot, because it scales across many builds with little setup'], ans:[2],
+    opts:['An AI chatbot, because testers can refine each result with follow-up prompts','An AI chatbot, because it is accessible to non-technical team members and managers','An LLM-powered testing application, because it embeds LLM calls via APIs','An AI chatbot, because it scales across many builds with little setup effort'], ans:[2],
     exp:'LLM-powered testing applications integrate LLM capabilities via APIs to perform well-defined, often automated tasks such as test case generation or test data synthesis, and can be embedded into existing test frameworks with greater customization and scalability (Syllabus 1.2.2). Chatbots depend on a person interacting conversationally, which is useful for iterative refinement and for non-technical users but does not fit unattended, automated runs.' },
 
   { id:'s1-030', ch:1, lo:'GenAI-1.2.2', k:'K2', type:'single', fmt:'incorrect', tier:2, sim:true,
     q:'Which statement about ways of using GenAI in testing is INCORRECT?',
     opts:[
       'AI chatbots can help non-technical stakeholders explore requirements and potential test cases.',
-      'AI chatbots integrate LLM capabilities via APIs to perform well-defined and often automated testing tasks.',
-      'AI chatbots let testers refine outputs iteratively by using techniques such as prompt chaining.',
+      'AI chatbots integrate LLM capabilities via APIs for well-defined, often automated testing tasks.',
+      'AI chatbots let testers refine their outputs iteratively by using techniques such as prompt chaining.',
       'LLM-powered testing applications let tool vendors embed GenAI into existing test frameworks.'],
     ans:[1],
     exp:'The incorrect statement swaps the subject: it is LLM-powered testing applications that integrate LLM capabilities via APIs for well-defined, often automated tasks, whereas AI chatbots offer a conversational interface (Syllabus 1.2.2). The other statements are correct: chatbots are accessible to non-technical stakeholders and support iterative refinement through prompt chaining, and applications allow organizations and tool vendors to embed GenAI into existing test frameworks.' }
