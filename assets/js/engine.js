@@ -33,6 +33,10 @@
   IC.points = (cert, q) => (cert.exam.pointsByK[q.k] != null ? cert.exam.pointsByK[q.k] : 1);
   IC.pool = (cert, f) => cert.questions.filter(q => q.pool !== false && (!f || f(q)));
   IC.passMark = (cert, total) => Math.ceil((total * cert.exam.passPercent) / 100 - 1e-9);
+  // Time for a generated set (saved questions, mistakes, quick quizzes): the certification's own pace (official minutes / official questions)
+  // times the number of questions actually in the set, so 1 saved question suggests 2 min, not a fixed 30. Official papers keep spec.minutes.
+  const genMinutes = (cert, n) => Math.max(1, Math.ceil(n * cert.exam.minutes / cert.exam.questions - 1e-9));
+  const isGen = spec => !spec.qids && !!spec.gen && spec.gen !== 'blueprint';
   const estMinutes = (cert, qs) => Math.max(5, Math.ceil(qs.reduce((s, q) => s + (q.k === 'K3' ? 3 : q.k === 'K2' ? 1.5 : 1), 0)));
 
   // ---------- exam catalogue ----------
@@ -114,7 +118,7 @@
   // "Retry the questions I missed in this test" – a spec built on the fly from one attempt (id: retry-<attemptId>).
   IC.retrySpec = (cert, at) => {
     const qids = IC.missedIn(cert, at); if (!qids.length) return null;
-    return { id: 'retry-' + at.id, kind: 'quick', title: 'Retry missed · ' + at.title, subtitle: `The ${qids.length} question${qids.length > 1 ? 's' : ''} you missed in “${at.title}”`, qids, n: qids.length, minutes: Math.max(5, Math.ceil(qids.length * 1.5)), shuffleOpts: true, shuffleQ: true, mode: 'practice' };
+    return { id: 'retry-' + at.id, kind: 'quick', title: 'Retry missed · ' + at.title, subtitle: `The ${qids.length} question${qids.length > 1 ? 's' : ''} you missed in “${at.title}”`, qids, n: qids.length, minutes: genMinutes(cert, qids.length), shuffleOpts: true, shuffleQ: true, mode: 'practice' };
   };
   IC.findSpec = (cert, id) => {
     if (/^retry-/.test(id)) { const at = IC.getAttempt(cert.id, id.slice(6)); return at ? IC.retrySpec(cert, at) : null; }
@@ -129,7 +133,7 @@
     else if (spec.gen === 'blueprint') return { n: cert.exam.questions, total: cert.exam.totalPoints, pass: IC.passMark(cert, cert.exam.totalPoints), minutes: spec.minutes };
     else {
       const avail = (spec.gen === 'chapterRandom' || spec.gen === 'chapterFull') ? IC.pool(cert, q => q.ch === spec.ch).length : spec.gen === 'mistakes' ? (IC.wrongQids ? IC.wrongQids(cert).length : spec.n) : spec.gen === 'saved' ? IC.bookmarks(cert).length : IC.pool(cert).length;
-      const n = Math.min(spec.n, avail); const pl = IC.pool(cert); const avgPts = pl.length ? pl.reduce((s, q) => s + IC.points(cert, q), 0) / pl.length : 1; return { n, total: Math.round(n * avgPts), pass: null, minutes: spec.minutes };
+      const n = Math.min(spec.n, avail); const pl = IC.pool(cert); const avgPts = pl.length ? pl.reduce((s, q) => s + IC.points(cert, q), 0) / pl.length : 1; return { n, total: Math.round(n * avgPts), pass: null, minutes: genMinutes(cert, n) };
     }
     const total = qs.reduce((s, q) => s + IC.points(cert, q), 0);
     return { n: qs.length, total, pass: IC.passMark(cert, total), minutes: spec.minutes };
@@ -176,7 +180,7 @@
       id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
       cert: cert.id, specId: spec.id, title: spec.title, kind: spec.kind, ch: spec.ch || null,
       name: o.name, mode: o.mode, extra: !!o.extra, started: Date.now(), sim: !!spec.sim && o.mode === 'exam', fresh,
-      limit: exam ? Math.round(spec.minutes * 60 * (o.extra ? 1.25 : 1)) : 0,
+      limit: exam ? Math.round((isGen(spec) ? genMinutes(cert, qs.length) : spec.minutes) * 60 * (o.extra ? 1.25 : 1)) : 0,
       questions, answers: {}, flags: {}, unsure: {}, checked: {}, cur: 0, finished: false
     };
   };
