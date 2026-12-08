@@ -176,6 +176,7 @@
       IC.$('#clrOk', m.el).onclick = () => { IC.store.del('attempts.' + state.cert.id); IC.resetSeen(state.cert.id); m.hide(); IC.route(); };
     }
   });
+  document.addEventListener('click', e => { const s = e.target.closest('[data-skip]'); if (!s) return; e.preventDefault(); const v = IC.$('#view'); if (v) { v.focus(); v.scrollIntoView(); } });
   window.addEventListener('hashchange', () => IC.route());
   IC.route();
 })();

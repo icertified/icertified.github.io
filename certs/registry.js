@@ -12,7 +12,7 @@
  *   defaultExamDate – leave '' so every learner enters their own exam date
  *   files           – loaded lazily, in this order, when the certification is opened
  * Order in this list = order in the catalogue. */
-window.ICVER = '20261211'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
+window.ICVER = '20261212'; // cache-bust value for lazily loaded certification files (keep equal to the ?v= in index.html)
 window.ICREGISTRY = [
   {
     id: 'ctfl-4',

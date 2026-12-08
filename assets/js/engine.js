@@ -91,6 +91,7 @@
     cat.quick = {
       mixed: { id: 'quick-mixed', kind: 'quick', title: 'Quick Quiz · 10 mixed questions', subtitle: 'Ten questions from every chapter – unseen ones come first', gen: 'mixed', n: 10, minutes: 15, shuffleOpts: true, mode: 'practice' },
       weak: { id: 'quick-weak', kind: 'quick', title: 'Weak-Areas Drill', subtitle: 'Questions from the chapters where you score lowest', gen: 'weak', n: 15, minutes: 22, shuffleOpts: true, mode: 'practice' },
+      saved: { id: 'quick-saved', kind: 'quick', title: 'Practise My Saved Questions', subtitle: 'Questions you bookmarked while studying or reviewing', gen: 'saved', n: 20, minutes: 30, shuffleOpts: true, mode: 'practice' },
       mistakes: { id: 'quick-mistakes', kind: 'quick', title: 'Retry All My Past Mistakes', subtitle: 'Questions whose latest answer was wrong, from all your earlier tests', gen: 'mistakes', n: 20, minutes: 30, shuffleOpts: true, mode: 'practice' }
     };
     cert.__cat = cat; return cat;
@@ -116,7 +117,7 @@
   IC.findSpec = (cert, id) => {
     if (/^retry-/.test(id)) { const at = IC.getAttempt(cert.id, id.slice(6)); return at ? IC.retrySpec(cert, at) : null; }
     const c = IC.catalogue(cert);
-    const all = [...c.official, ...c.mocks, c.random, c.quick.mixed, c.quick.weak, c.quick.mistakes];
+    const all = [...c.official, ...c.mocks, c.random, c.quick.mixed, c.quick.weak, c.quick.mistakes, c.quick.saved];
     Object.values(c.chapters).forEach(x => { all.push(...x.sets); if (x.full) all.push(x.full); if (x.quick) all.push(x.quick); });
     return all.find(s => s && s.id === id);
   };
@@ -125,8 +126,8 @@
     if (spec.qids) qs = spec.qids.map(id => cert.qmap[id]);
     else if (spec.gen === 'blueprint') return { n: cert.exam.questions, total: cert.exam.totalPoints, pass: IC.passMark(cert, cert.exam.totalPoints), minutes: spec.minutes };
     else {
-      const avail = (spec.gen === 'chapterRandom' || spec.gen === 'chapterFull') ? IC.pool(cert, q => q.ch === spec.ch).length : spec.gen === 'mistakes' ? (IC.wrongQids ? IC.wrongQids(cert).length : spec.n) : IC.pool(cert).length;
-      const n = Math.min(spec.n, avail); return { n, total: Math.round(n * 1.2), pass: null, minutes: spec.minutes };
+      const avail = (spec.gen === 'chapterRandom' || spec.gen === 'chapterFull') ? IC.pool(cert, q => q.ch === spec.ch).length : spec.gen === 'mistakes' ? (IC.wrongQids ? IC.wrongQids(cert).length : spec.n) : spec.gen === 'saved' ? IC.bookmarks(cert).length : IC.pool(cert).length;
+      const n = Math.min(spec.n, avail); const pl = IC.pool(cert); const avgPts = pl.length ? pl.reduce((s, q) => s + IC.points(cert, q), 0) / pl.length : 1; return { n, total: Math.round(n * avgPts), pass: null, minutes: spec.minutes };
     }
     const total = qs.reduce((s, q) => s + IC.points(cert, q), 0);
     return { n: qs.length, total, pass: IC.passMark(cert, total), minutes: spec.minutes };
@@ -148,6 +149,7 @@
     if (spec.qids) qs = spec.qids.map(id => cert.qmap[id]);
     else if (spec.gen === 'blueprint') qs = blueprintDraw(cert, Math.random, Object.assign({}, IC.seen(cert.id))); // least-seen questions first, blueprint unchanged
     else if (spec.gen === 'mixed') qs = unseenFirst(cert, IC.pool(cert), spec.n);
+    else if (spec.gen === 'saved') qs = IC.shuffle(IC.bookmarks(cert).map(id => cert.qmap[id]).filter(Boolean)).slice(0, spec.n);
     else if (spec.gen === 'mistakes') qs = IC.shuffle(IC.wrongQids(cert).map(id => cert.qmap[id]).filter(Boolean)).slice(0, spec.n);
     else if (spec.gen === 'weak') {
       const st = IC.chapterStats(cert.id);
@@ -173,7 +175,7 @@
       cert: cert.id, specId: spec.id, title: spec.title, kind: spec.kind, ch: spec.ch || null,
       name: o.name, mode: o.mode, extra: !!o.extra, started: Date.now(), sim: !!spec.sim && o.mode === 'exam', fresh,
       limit: exam ? Math.round(spec.minutes * 60 * (o.extra ? 1.25 : 1)) : 0,
-      questions, answers: {}, flags: {}, checked: {}, cur: 0, finished: false
+      questions, answers: {}, flags: {}, unsure: {}, checked: {}, cur: 0, finished: false
     };
   };
   IC.isCorrect = (q, ans) => { if (!ans || !ans.length) return false; const a = ans.slice().sort().join(','), c = q.ans.slice().sort().join(','); return a === c; };
@@ -205,6 +207,10 @@
     const l = IC.attempts(certId).filter(a => a.specId === specId && a.result);
     if (!l.length) return null; return l.reduce((b, a) => (a.result.pct > b.result.pct ? a : b));
   };
+  // ---------- saved (bookmarked) questions: per certification, additive storage key ----------
+  IC.bookmarks = cert => { const l = IC.store.get('bookmarks.' + cert.id, []); return Array.isArray(l) ? l.filter(id => cert.qmap[id]) : []; };
+  IC.isBookmarked = (cert, id) => IC.bookmarks(cert).includes(id);
+  IC.toggleBookmark = (cert, id) => { const l = IC.bookmarks(cert); const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); IC.store.set('bookmarks.' + cert.id, l); return i < 0; };
   // ---------- readiness (Exam-Simulation evidence only) ----------
   // Evidence = finished, timed Exam-Simulation attempts. Practice / chapter / quick tests never count.
   // Each attempt is weighted by how many of its questions were new to the learner (memorised items prove little).
@@ -225,7 +231,7 @@
     all.forEach(a => a.questions.forEach(it => { const q = cert.qmap[it.id]; if (!q) return; const o = loAll[q.lo] = loAll[q.lo] || { c: 0, t: 0 }; o.t++; if (IC.isCorrect(q, a.answers[it.id])) o.c++; }));
     const los = Math.max(1, Object.keys(loAll).length); /* LOs actually tested in the simulations taken (every LO for a 37-LO paper; a 40-question paper of a larger syllabus samples its LOs) */ const covered = Object.values(loAll).filter(o => o.c / o.t >= 0.6).length;
     r.score = Math.round(ws / wsum * 10) / 10; r.app = appT ? Math.round(appE / appT * 1000) / 10 : null; r.rec = recT ? Math.round(recE / recT * 1000) / 10 : null;
-    r.min = Math.min(...used.map(a => a.result.pct)); r.cov = Math.round(covered / los * 100);
+    r.min = Math.min(...used.map(a => a.result.pct)); r.max = Math.max(...used.map(a => a.result.pct)); r.scores = used.map(a => a.result.pct); r.cov = Math.round(covered / los * 100);
     r.freshPct = Math.round(used.reduce((s, a) => s + (a.fresh == null ? a.questions.length : a.fresh), 0) / used.reduce((s, a) => s + a.questions.length, 0) * 100);
     const pass = cert.exam.passPercent;
     r.index = Math.round(0.5 * r.score + 0.2 * (r.app == null ? r.score : r.app) + 0.15 * r.cov + 0.15 * r.min);

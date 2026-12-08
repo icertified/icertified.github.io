@@ -118,12 +118,12 @@
       const el = IC.$('#mlBody'); if (!el) return; const lr = IC.lastResume();
       const rows = IC.registry().map(r => ({ r, c: window.ICERT[r.id] && window.ICERT[r.id].__ready ? window.ICERT[r.id] : null })).filter(x => x.c);
       const started = rows.filter(x => IC.hasProgress(x.r.id));
-      if (!started.length) { el.innerHTML = `<div class="ic-card empty">${icon('book', 36)}<h5 class="mt-2">You have not started a certification yet</h5><p>Choose one and your progress, flashcards and results will appear here.</p><button class="btn btn-primary" data-go="#/certs">Browse certifications</button></div>`; return; }
+      if (!started.length) { el.innerHTML = `<div class="ic-card empty">${icon('book', 36)}<h5 class="mt-2">You have not started a certification yet</h5><p>Choose one and your progress, flashcards and results will appear here.</p><button class="btn btn-primary" data-go="#/certs">Browse certifications</button></div>${IC.backupCardHtml()}`; return; }
       el.innerHTML = `${lr ? `<div class="mb-4">${IC.resumeCard(lr)}</div>` : ''}<div class="row g-3">${started.map(x => { const s = certStats(x.c); const res = IC.resume(x.r.id);
         return `<div class="col-lg-6"><div class="ic-card pad cert-card h-100" style="--ic-cert:${esc(x.r.accent)}"><div class="d-flex gap-3 align-items-center mb-3"><span class="cc-badge">${esc(x.r.badge)}</span><div class="flex-grow-1"><h5 class="m-0">${esc(x.r.short)}</h5><div class="small text-muted">${esc(x.r.name)}</div></div></div>
           <div class="kv mb-3"><div><b>${s.studyPct}%</b><span>study progress</span></div><div><b>${s.tests}</b><span>tests completed</span></div><div><b>${s.best == null ? '—' : s.best + '%'}</b><span>best score</span></div><div><b>${s.known}/${s.flash}</b><span>flashcards known</span></div></div>
           ${res ? `<div class="small text-muted mb-3">${icon('clock', 13)} ${esc(res.label)}</div>` : ''}
-          <div class="cc-actions"><button class="btn btn-primary" data-cert="${esc(x.r.id)}" data-to="${esc(res ? res.h : '#/overview')}">Continue Learning ${icon('arrowR', 16)}</button><button class="btn btn-soft" data-cert="${esc(x.r.id)}" data-to="#/results">Progress</button></div></div></div>`; }).join('')}</div>`;
+          <div class="cc-actions"><button class="btn btn-primary" data-cert="${esc(x.r.id)}" data-to="${esc(res ? res.h : '#/overview')}">Continue Learning ${icon('arrowR', 16)}</button><button class="btn btn-soft" data-cert="${esc(x.r.id)}" data-to="#/results">Progress</button></div></div></div>`; }).join('')}</div>${IC.backupCardHtml()}`;
     });
   };
 
@@ -150,7 +150,7 @@
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico">${icon('book', 22)}</div><div><b>${spPct}%</b><span>Study progress (${sp.done}/${sp.total})</span></div></div></div>
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('list', 22)}</div><div><b>${at.length}</b><span>Tests completed</span></div></div></div>
         <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico w">${icon('award', 22)}</div><div><b>${best == null ? '—' : best + '%'}</b><span>Best score</span></div></div></div>
-        <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('target', 22)}</div><div><b>${avg == null ? '—' : avg + '%'}</b><span>Recent average · pass ${ex.passPercent}%</span></div></div></div>
+        <div class="col-6 col-xl-3"><div class="ic-card stat"><div class="ico t">${icon('target', 22)}</div><div><b>${avg == null ? '—' : avg + '%'}</b><span>Average of last 5 tests, all types · pass ${ex.passPercent}%</span></div></div></div>
       </div>
       <h4 class="mb-3">What would you like to do?</h4>
       <div class="row g-3 mb-4">

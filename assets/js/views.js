@@ -59,7 +59,7 @@
     if (!r.available) return `<div class="callout warn mb-4"><b>Exam readiness: not available yet</b>${esc(r.reason)}</div>`;
     const cls = { ready: 'good', borderline: 'warn', early: 'warn', not: 'bad', none: 'warn' }[r.verdict] || 'warn';
     const stats = r.score == null ? '' : `<div class="kv mt-2 mb-2"><div><b>${r.score}%</b><span>Weighted simulation score</span></div><div><b>${r.app == null ? '—' : r.app + '%'}</b><span>Scenario / application</span></div><div><b>${r.rec == null ? '—' : r.rec + '%'}</b><span>Recall items</span></div><div><b>${r.cov}%</b><span>LO coverage (≥ 60%)</span></div><div><b>${r.freshPct}%</b><span>New to you</span></div></div>`;
-    return `<div class="callout ${cls} mb-4"><b>Exam readiness: ${esc(r.title)}</b>${esc(r.text)}${stats}<div class="small text-muted">Based only on your last ${r.used} timed Exam Simulation${r.used === 1 ? '' : 's'} (${r.n} taken${r.overtime ? ', ' + r.overtime + ' over time and ignored' : ''}). Learning and practice scores never count. Questions you have already seen weigh less.</div></div>`;
+    return `<div class="callout ${cls} mb-4"><b>Exam readiness: ${esc(r.title)}</b>${esc(r.text)}${stats}<div class="small text-muted">Based only on your last ${r.used} timed Exam Simulation${r.used === 1 ? '' : 's'} (${r.n} taken${r.overtime ? ', ' + r.overtime + ' over time and ignored' : ''}). Learning and practice scores never count. Questions you have already seen weigh less.</div>${r.scores && r.scores.length ? `<div class="small text-muted mt-1"><b>Scores counted:</b> ${r.scores.map(s => s + '%').join(', ')}${r.scores.length > 1 ? ' (range ' + r.min + '–' + r.max + '%)' : ''}. ${r.used < r.need ? 'Fewer than ' + r.need + ' simulations, so the picture is incomplete.' : ''}</div>` : ''}<div class="small text-muted mt-1">This is an estimate from your own results on iCertified practice papers. It is not a prediction of the real ISTQB exam and cannot guarantee a pass.</div></div>`;
   };
 
   // ---------- start dialog ----------
@@ -101,13 +101,14 @@
   // ---------- START EXAM ----------
   IC.v.start = cert => {
     const cat = IC.catalogue(cert); const done = new Set(IC.attempts(cert.id).map(a => a.specId)); const nextMock = cat.mocks.find(m => !done.has(m.id)) || cat.mocks[0];
-    const wrong = IC.wrongQids(cert).length;
+    const wrong = IC.wrongQids(cert).length; const nSaved = IC.bookmarks(cert).length;
     const opts = [
       { spec: cat.random, ico: 'award', t: 'Full exam simulation', d: `${cert.exam.questions} questions drawn at random to the real blueprint. ${cert.exam.minutes} minutes.`, tag: 'Recommended' },
       { spec: nextMock, ico: 'layers', t: nextMock.title, d: 'Next fixed mock you have not tried yet – good for tracking progress.', tag: done.has(nextMock.id) ? 'Retake' : 'New' },
       { spec: cat.official[0], ico: 'shield', t: cat.official[0] ? cat.official[0].title : '', d: 'The real ISTQB paper. Take it under exam conditions.', tag: 'Official' },
       { spec: cat.quick.mixed, ico: 'zap', t: 'Quick quiz · 10 mixed', d: 'Ten random questions from every chapter. Perfect for a coffee break.', tag: 'Practice' },
       { spec: cat.quick.weak, ico: 'target', t: 'Weak-areas drill', d: 'Targets the chapters where your accuracy is lowest (or untested).', tag: 'Smart' },
+      { spec: cat.quick.saved, ico: 'flag', t: 'My saved questions', d: nSaved ? `${Math.min(nSaved, 20)} of your ${nSaved} bookmarked question${nSaved === 1 ? '' : 's'}.` : 'Bookmark a question while practising or reviewing, then practise your saved questions here.', tag: 'Smart', disabled: !nSaved },
       { spec: cat.quick.mistakes, ico: 'refresh', t: 'Retry my mistakes', d: wrong ? `${Math.min(wrong, 20)} of the ${wrong} questions you have answered wrongly.` : 'Available after your first test – replays questions you got wrong.', tag: 'Smart', disabled: !wrong }
     ].filter(o => o.spec);
     view(`<h1 class="ic-page-title">Exam prep</h1><p class="ic-sub">Pick a format. You will choose exam mode (timed) or practice mode (instant feedback) on the next screen.</p>

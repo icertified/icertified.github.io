@@ -102,10 +102,19 @@
     const termMap = new Map(); Object.values(S.chapters).forEach(c => c.terms.forEach(t => { if (!termMap.has(t[0])) termMap.set(t[0], { key: 'term|' + t[0], f: t[0], b: t[1], ch: 0, k: 'Term', lo: 'Glossary' }); }));
     const decks = { k1: ['K1 recall', cards.filter(c => c.k === 'K1')], list: ['Key lists', cards.filter(c => c.k === 'List')], terms: ['Glossary', [...termMap.values()]], all: ['Everything', [...cards, ...termMap.values()]] };
     cert.chapters.forEach(ch => { decks['ch' + ch.n] = ['Chapter ' + ch.n, [...cards.filter(c => c.ch === ch.n), ...[...termMap.values()].filter(() => false)]]; });
+    const INT = [0, 1, 3, 7, 14, 30]; // review spacing in days by box (0 = still learning, due again today)
+    const sched = IC.store.get('fsrs.' + cert.id, {}); const today = IC.today(); const isDue = c => { const s = sched[c.key]; return !!s && s.d <= today; };
+    decks.due = ['Due today', decks.all[1].filter(isDue)];
     if (!decks[deck]) deck = 'all';
     const known = IC.store.get('flash.' + cert.id, {});
-    if (fs.deck !== deck || !fs.order.length) { fs.deck = deck; fs.order = IC.shuffle(decks[deck][1]); fs.i = 0; fs.flip = false; }
-    const pool = () => fs.onlyLearning ? fs.order.filter(c => !known[c.key]) : fs.order;
+    const savePos = () => IC.store.set('flashpos.' + cert.id, { deck: fs.deck, keys: fs.order.map(c => c.key), i: fs.i });
+    if (fs.deck !== deck || !fs.order.length) {
+      fs.deck = deck; fs.order = IC.shuffle(decks[deck][1]); fs.i = 0; fs.flip = false;
+      const sp = IC.store.get('flashpos.' + cert.id, null);
+      if (sp && sp.deck === deck && Array.isArray(sp.keys) && deck !== 'due') { const m = new Map(decks[deck][1].map(c => [c.key, c])); const ord = sp.keys.map(k => m.get(k)).filter(Boolean); if (ord.length === m.size && ord.length) { fs.order = ord; fs.i = Math.max(0, Math.min(sp.i | 0, ord.length - 1)); } }
+      savePos();
+    }
+    const pool = () => fs.deck === 'due' ? fs.order.filter(isDue) : fs.onlyLearning ? fs.order.filter(c => !known[c.key]) : fs.order;
     let first = true;
     function paint() {
       if (!first) IC.keepScroll(); first = false;
@@ -113,24 +122,24 @@
       if (fs.i >= list.length) fs.i = Math.max(0, list.length - 1);
       const c = list[fs.i];
       IC.setView(`<h1 class="ic-page-title">Flashcards</h1><p class="ic-sub">Active recall beats re-reading. <b>K1 recall</b> covers every “Recall / Recognize” learning objective – these are the free points on exam day.</p>${tabsHtml('flash')}
-        <div class="filter-chips d-flex gap-2 flex-wrap mb-3">${Object.keys(decks).filter(k => decks[k][1].length).map(k => `<button data-deck="${k}" class="${k === deck ? 'on' : ''}">${decks[k][0]} · ${decks[k][1].length}</button>`).join('')}</div>
+        <div class="filter-chips d-flex gap-2 flex-wrap mb-3">${Object.keys(decks).filter(k => k === 'due' ? Object.keys(sched).length : decks[k][1].length).map(k => `<button data-deck="${k}" class="${k === deck ? 'on' : ''}" aria-pressed="${k === deck}">${decks[k][0]} · ${k === 'due' ? decks.all[1].filter(isDue).length : decks[k][1].length}</button>`).join('')}</div>
         <div class="row justify-content-center"><div class="col-lg-8">
           <div class="d-flex justify-content-between small text-muted mb-1"><span>${list.length ? 'Card ' + (fs.i + 1) + ' of ' + list.length : 'No cards'}</span><span>${nKnown}/${tot} known</span></div><div class="progress mb-3"><div class="progress-bar" style="width:${tot ? nKnown / tot * 100 : 0}%"></div></div>
           ${c ? `<div class="flash ${fs.flip ? 'flip' : ''}" id="fc" tabindex="0" role="button" aria-label="Flip card"><div class="flash-in"><div class="face front"><div class="small mb-2" style="opacity:.8">${esc(c.k)} · ${esc(c.lo)}</div>${c.f}<div class="small mt-3" style="opacity:.75;font-weight:500">Tap or press Space to reveal</div></div><div class="face back"><div class="eyebrow mb-2">${c.f}</div>${c.b}</div></div></div>
           <div class="d-flex flex-wrap justify-content-between gap-2 mt-3"><button class="btn btn-soft" data-fa="prev">${icon('arrowL', 18)} Prev</button><div class="d-flex gap-2"><button class="btn btn-outline-danger" data-fa="learn">Still learning (L)</button><button class="btn btn-primary" data-fa="know">${icon('check', 18)} I know it (K)</button></div><button class="btn btn-soft" data-fa="next">Next ${icon('arrowR', 18)}</button></div>`
-            : `<div class="ic-card empty">${icon('award', 34)}<h5 class="mt-2">Deck complete!</h5><p>You know every card in this deck.</p><button class="btn btn-primary" data-fa="reset">Reset deck</button></div>`}
+            : `<div class="ic-card empty">${icon('award', 34)}<h5 class="mt-2">${fs.deck === 'due' ? 'Nothing due right now' : 'Deck complete!'}</h5><p>${fs.deck === 'due' ? 'You have reviewed every card that was due. Cards come back after 1, 3, 7, 14 and 30 days as you keep answering correctly.' : 'You know every card in this deck.'}</p><button class="btn btn-primary" data-fa="reset">Reset deck</button></div>`}
           <div class="d-flex flex-wrap justify-content-between align-items-center mt-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="onlyL" ${fs.onlyLearning ? 'checked' : ''}><label class="form-check-label small" for="onlyL">Hide cards I know</label></div><div class="d-flex gap-2"><button class="btn btn-sm btn-soft" data-fa="shuffle">${icon('refresh', 15)} Shuffle</button><button class="btn btn-sm btn-soft" data-fa="reset">Reset progress</button></div></div></div></div>`);
-      const set = (k, v) => { if (!c) return; if (v) known[c.key] = true; else delete known[c.key]; IC.store.set('flash.' + cert.id, known); };
+      const set = (k, v) => { if (!c) return; if (v) known[c.key] = true; else delete known[c.key]; IC.store.set('flash.' + cert.id, known); const s = sched[c.key]; const b = v ? Math.min((s ? s.b : 0) + 1, 5) : 0; sched[c.key] = { b, d: today + INT[b] }; IC.store.set('fsrs.' + cert.id, sched); };
       const act = a => {
         const l = pool();
         if (a === 'flip') fs.flip = !fs.flip;
         else if (a === 'next') { fs.i = (fs.i + 1) % Math.max(1, l.length); fs.flip = false; }
         else if (a === 'prev') { fs.i = (fs.i - 1 + l.length) % Math.max(1, l.length); fs.flip = false; }
-        else if (a === 'know') { set(0, true); if (!fs.onlyLearning) fs.i = (fs.i + 1) % Math.max(1, l.length); fs.flip = false; }
+        else if (a === 'know') { set(0, true); if (!fs.onlyLearning && fs.deck !== 'due') fs.i = (fs.i + 1) % Math.max(1, l.length); fs.flip = false; }
         else if (a === 'learn') { set(0, false); fs.i = (fs.i + 1) % Math.max(1, l.length); fs.flip = false; }
         else if (a === 'shuffle') { fs.order = IC.shuffle(fs.order); fs.i = 0; fs.flip = false; }
-        else if (a === 'reset') { decks[deck][1].forEach(x => delete known[x.key]); IC.store.set('flash.' + cert.id, known); fs.i = 0; fs.flip = false; }
-        paint();
+        else if (a === 'reset') { decks[deck][1].forEach(x => { delete known[x.key]; delete sched[x.key]; }); IC.store.set('flash.' + cert.id, known); IC.store.set('fsrs.' + cert.id, sched); fs.i = 0; fs.flip = false; }
+        savePos(); paint();
       };
       IC.$$('[data-deck]').forEach(b => b.onclick = () => { fs.order = []; location.hash = '#/study/flash/' + b.dataset.deck; });
       IC.$$('[data-fa]').forEach(b => b.onclick = () => act(b.dataset.fa));

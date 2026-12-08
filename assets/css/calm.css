@@ -91,3 +91,11 @@ a { text-underline-offset: 2px; }
 @media (min-width: 576px) { .lp-hero h1 { font-size: clamp(2.1rem, 5vw, 3.7rem); } }
 .lp-hero h1 { text-wrap: balance; }
 @media (min-width: 992px) { .lp-hero h1 { font-size: clamp(2rem, 3.6vw, 3.3rem); } }
+
+/* ---- accessibility (v20261212) ---- */
+.skip-link { position: absolute; left: .5rem; top: -4rem; z-index: 2000; background: #1e1b4b; color: #fff; padding: .6rem 1rem; border-radius: .5rem; font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: .5rem; color: #fff; }
+a:focus-visible, button:focus-visible, [role="radio"]:focus-visible, [role="checkbox"]:focus-visible, [role="button"]:focus-visible, .opt:focus-visible, .flash:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }
+[data-bs-theme="dark"] a:focus-visible, [data-bs-theme="dark"] button:focus-visible, [data-bs-theme="dark"] [role="radio"]:focus-visible, [data-bs-theme="dark"] [role="checkbox"]:focus-visible, [data-bs-theme="dark"] [role="button"]:focus-visible, [data-bs-theme="dark"] .opt:focus-visible, [data-bs-theme="dark"] .flash:focus-visible, [data-bs-theme="dark"] input:focus-visible, [data-bs-theme="dark"] select:focus-visible, [data-bs-theme="dark"] [tabindex="0"]:focus-visible { outline-color: #fbbf24; }
+.explain:focus, .qtext:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }

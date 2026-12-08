@@ -75,6 +75,8 @@
     el.innerHTML = `<div class="d-flex"><div class="toast-body">${IC.esc(msg)}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
     host.appendChild(el); const t = new bootstrap.Toast(el, { delay: 3500 }); t.show(); el.addEventListener('hidden.bs.toast', () => el.remove());
   };
+  IC.today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  IC.announce = msg => { const el = IC.$('#srLive'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); };
   IC.modal = (html, opts) => {
     opts = opts || {};
     const host = IC.$('#modalHost'); const wrap = document.createElement('div');
