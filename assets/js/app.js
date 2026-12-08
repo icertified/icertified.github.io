@@ -177,6 +177,36 @@
     }
   });
   document.addEventListener('click', e => { const s = e.target.closest('[data-skip]'); if (!s) return; e.preventDefault(); const v = IC.$('#view'); if (v) { v.focus(); v.scrollIntoView(); } });
-  window.addEventListener('hashchange', () => IC.route());
+  // A1: card-style elements that act as buttons (div with data-start / data-go / data-cert) become real keyboard targets
+  const CLICKABLE = '[data-start],[data-go],[data-cert]';
+  function enhance() {
+    IC.$$(CLICKABLE, document.getElementById('view')).forEach(el => {
+      if (/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      if (el.getAttribute('aria-disabled') === 'true' || el.style.pointerEvents === 'none') { el.setAttribute('aria-disabled', 'true'); return; }
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if (!el.hasAttribute('aria-label')) { const h = el.querySelector('h1,h2,h3,h4,h5,h6'); if (h) el.setAttribute('aria-label', h.textContent.trim()); }
+    });
+  }
+  let enhanceT = 0; const viewEl = document.getElementById('view');
+  if (viewEl && window.MutationObserver) new MutationObserver(() => { clearTimeout(enhanceT); enhanceT = setTimeout(enhance, 30); }).observe(viewEl, { childList: true, subtree: true });
+  document.addEventListener('keydown', e => {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.defaultPrevented) return;
+    const t = e.target; if (!t || !t.matches || !t.matches(CLICKABLE) || /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    e.preventDefault(); t.click();
+  });
+  // A4: when a dialog closes and focus has been dropped on the page body (its trigger was replaced), put it on the main region
+  document.addEventListener('hidden.bs.modal', () => { setTimeout(() => { const v = IC.$('#view'), a = document.activeElement; if (v && (!a || a === document.body) && !document.querySelector('.modal.show')) v.focus({ preventScroll: true }); }, 30); });
+  // A4: after navigating, move focus to the main region so keyboard and screen-reader users are not left on a removed element
+  let routedOnce = false;
+  window.addEventListener('hashchange', () => {
+    IC.route();
+    if (routedOnce) {
+      // run again after a dialog has finished closing (Bootstrap returns focus to the removed trigger, i.e. body)
+      const toMain = late => { const v = IC.$('#view'), a = document.activeElement; if (!v || document.querySelector('.modal.show') || v.contains(a)) return; if (late && a && a !== document.body) return; v.focus({ preventScroll: true }); };
+      toMain(false); setTimeout(() => toMain(true), 450);
+    }
+    routedOnce = true;
+  });
   IC.route();
 })();

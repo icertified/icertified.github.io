@@ -72,7 +72,7 @@
   IC.toast = (msg, kind) => {
     const host = IC.$('#toastHost'); const el = document.createElement('div');
     el.className = `toast align-items-center text-bg-${kind || 'dark'} border-0`; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="d-flex"><div class="toast-body">${IC.esc(msg)}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+    el.innerHTML = `<div class="d-flex"><div class="toast-body">${IC.esc(msg)}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>`;
     host.appendChild(el); const t = new bootstrap.Toast(el, { delay: 3500 }); t.show(); el.addEventListener('hidden.bs.toast', () => el.remove());
   };
   IC.today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -83,6 +83,8 @@
     wrap.className = 'modal'; wrap.tabIndex = -1; // no Bootstrap fade: avoids half-open states on fast clicks; see .modal-dialog animation in app.css
     if (opts.static) { wrap.setAttribute('data-bs-backdrop', 'static'); wrap.setAttribute('data-bs-keyboard', 'false'); }
     wrap.innerHTML = `<div class="modal-dialog ${opts.size ? 'modal-' + opts.size : ''} modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">${html}</div></div>`;
+    const ttl = wrap.querySelector('.modal-title'); if (ttl) { ttl.id = 'mt' + Math.random().toString(36).slice(2, 8); wrap.setAttribute('aria-labelledby', ttl.id); }
+    wrap.querySelectorAll('.btn-close').forEach(b => { if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Close'); });
     host.appendChild(wrap); const m = new bootstrap.Modal(wrap);
     wrap.addEventListener('hidden.bs.modal', () => { m.dispose(); wrap.remove(); });
     m.show();

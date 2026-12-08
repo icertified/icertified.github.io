@@ -97,5 +97,11 @@ a { text-underline-offset: 2px; }
 .skip-link:focus { top: .5rem; color: #fff; }
 a:focus-visible, button:focus-visible, [role="radio"]:focus-visible, [role="checkbox"]:focus-visible, [role="button"]:focus-visible, .opt:focus-visible, .flash:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }
 [data-bs-theme="dark"] a:focus-visible, [data-bs-theme="dark"] button:focus-visible, [data-bs-theme="dark"] [role="radio"]:focus-visible, [data-bs-theme="dark"] [role="checkbox"]:focus-visible, [data-bs-theme="dark"] [role="button"]:focus-visible, [data-bs-theme="dark"] .opt:focus-visible, [data-bs-theme="dark"] .flash:focus-visible, [data-bs-theme="dark"] input:focus-visible, [data-bs-theme="dark"] select:focus-visible, [data-bs-theme="dark"] [tabindex="0"]:focus-visible { outline-color: #fbbf24; }
-.explain:focus, .qtext:focus { outline: none; }
+/* A3: buttons keep a strong ring (Bootstrap's pale shadow ring is replaced) */
+.btn:focus-visible, .btn-close:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible, .btn-check:focus-visible + .btn { outline: 3px solid #4338ca; outline-offset: 2px; box-shadow: none; }
+[data-bs-theme="dark"] .btn:focus-visible, [data-bs-theme="dark"] .btn-close:focus-visible, [data-bs-theme="dark"] .form-control:focus-visible, [data-bs-theme="dark"] .form-select:focus-visible, [data-bs-theme="dark"] .form-check-input:focus-visible, [data-bs-theme="dark"] .btn-check:focus-visible + .btn { outline-color: #fbbf24; }
+.btn:focus:not(:focus-visible) { box-shadow: none; }
+/* A2: the hidden sidebar must not be reachable with Tab during a test */
+body.focus-mode .ic-sidebar { visibility: hidden; }
+.explain:focus, .qtext:focus, #view:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
