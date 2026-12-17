@@ -117,7 +117,7 @@
   };
   // "Retry the questions I missed in this test" – a spec built on the fly from one attempt (id: retry-<attemptId>).
   IC.retrySpec = (cert, at) => {
-    const qids = IC.missedIn(cert, at); if (!qids.length) return null;
+    const qids = IC.missedIn(cert, at).filter(id => cert.qmap[id] && cert.qmap[id].pool !== false); if (!qids.length) return null; // retired (pool:false) questions are never re-served
     return { id: 'retry-' + at.id, kind: 'quick', title: 'Retry missed · ' + at.title, subtitle: `The ${qids.length} question${qids.length > 1 ? 's' : ''} you missed in “${at.title}”`, qids, n: qids.length, minutes: genMinutes(cert, qids.length), shuffleOpts: true, shuffleQ: true, mode: 'practice' };
   };
   IC.findSpec = (cert, id) => {
@@ -155,8 +155,8 @@
     if (spec.qids) qs = spec.qids.map(id => cert.qmap[id]);
     else if (spec.gen === 'blueprint') qs = blueprintDraw(cert, Math.random, Object.assign({}, IC.seen(cert.id))); // least-seen questions first, blueprint unchanged
     else if (spec.gen === 'mixed') qs = unseenFirst(cert, IC.pool(cert), spec.n);
-    else if (spec.gen === 'saved') qs = IC.shuffle(IC.bookmarks(cert).map(id => cert.qmap[id]).filter(Boolean)).slice(0, spec.n);
-    else if (spec.gen === 'mistakes') qs = IC.shuffle(IC.wrongQids(cert).map(id => cert.qmap[id]).filter(Boolean)).slice(0, spec.n);
+    else if (spec.gen === 'saved') qs = IC.shuffle(IC.bookmarks(cert).map(id => cert.qmap[id]).filter(q => q && q.pool !== false)).slice(0, spec.n);
+    else if (spec.gen === 'mistakes') qs = IC.shuffle(IC.wrongQids(cert).map(id => cert.qmap[id]).filter(q => q && q.pool !== false)).slice(0, spec.n);
     else if (spec.gen === 'weak') {
       const st = IC.chapterStats(cert.id);
       const rank = cert.chapters.map(c => ({ n: c.n, acc: st[c.n] && st[c.n].t ? st[c.n].c / st[c.n].t : 0.5 })).sort((a, b) => a.acc - b.acc);
